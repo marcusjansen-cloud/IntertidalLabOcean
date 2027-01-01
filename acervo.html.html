@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OceanLab Atlas — Consulta Científica (App 2)</title>
+
+  <meta name="theme-color" content="#fafaf9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="Atlas científico somente leitura da ictiofauna de poças de maré — OceanLab AI." />
+
+  <!-- Tipografia oficial: Space Grotesk + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f3f2ee;
+      color: #0f172a;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: #fafaf9;
+      position: relative;
+      box-shadow: 0 0 60px rgba(15, 23, 42, 0.08);
+      padding-bottom: 92px;
+    }
+
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .view-fade { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- =====================================================================
+         BARRA SUPERIOR MINIMALISTA (SOMENTE LEITURA)
+         ===================================================================== -->
+    <header class="sticky top-0 z-30 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/70 px-4 flex items-center justify-between">
+      <button id="btn-open-drawer" aria-label="Abrir menu" class="w-10 h-10 rounded-full bg-[#d9f99d] text-[#365314] flex items-center justify-center hover:bg-[#bef264] transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+
+      <button id="btn-brand-home" class="flex items-center gap-2 focus:outline-none">
+        <span class="w-7 h-7 rounded-full overflow-hidden border border-slate-200 bg-white flex items-center justify-center shadow-sm">
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <rect width="64" height="64" fill="#fafaf9"/>
+            <circle cx="44" cy="18" r="8" fill="#fef9c3"/>
+            <path d="M0,34 Q16,28 32,34 T64,34 L64,64 L0,64 Z" fill="#cffafe"/>
+            <path d="M0,42 Q20,48 40,40 T64,44 L64,64 L0,64 Z" fill="#67e8f9" opacity="0.7"/>
+            <path d="M22,39 C27,33 36,33 41,39 C36,45 27,45 22,39 Z" fill="#bef264" stroke="#365314" stroke-width="1.5"/>
+            <path d="M0,64 L0,46 Q12,42 20,64 Z" fill="#1e293b"/>
+            <path d="M44,64 Q52,46 64,44 L64,64 Z" fill="#334155"/>
+          </svg>
+        </span>
+        <span class="font-display font-bold text-lg tracking-tight text-slate-900">OCEANLAB</span>
+      </button>
+
+      <span class="px-2.5 py-1.5 rounded-full bg-[#cffafe] text-[#0891b2] text-[10px] font-bold flex items-center gap-1">
+        <span>ATLAS v1.0</span>
+      </span>
+    </header>
+
+    <!-- =====================================================================
+         DRAWER LATERAL DESLIZANTE (☰)
+         ===================================================================== -->
+    <div id="drawer-backdrop" class="fixed inset-0 z-40 bg-slate-900/40 opacity-0 pointer-events-none transition-opacity duration-200"></div>
+    <aside id="drawer-panel" class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] bg-white shadow-2xl p-5 flex flex-col justify-between -translate-x-full transition-transform duration-300 ease-out">
+      <div>
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-[#bef264] border-2 border-[#365314]"></span>
+            <span class="font-display font-bold text-base text-slate-900">OCEANLAB ATLAS</span>
+          </div>
+          <button id="btn-close-drawer" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center hover:bg-slate-200">✕</button>
+        </div>
+
+        <nav class="space-y-1.5 text-sm font-medium">
+          <button data-nav="home" class="w-full text-left px-4 py-2.5 rounded-full flex items-center gap-3 text-slate-700 hover:bg-[#ecfccb] hover:text-[#365314] transition">
+            <span>⌂</span> Início
+          </button>
+          <button data-nav="gallery" class="w-full text-left px-4 py-2.5 rounded-full flex items-center gap-3 text-slate-700 hover:bg-[#ecfccb] hover:text-[#365314] transition">
+            <span>▤</span> Galeria por Espécies
+          </button>
+          <button data-nav="taxonomy" class="w-full text-left px-4 py-2.5 rounded-full flex items-center gap-3 text-slate-700 hover:bg-[#ecfccb] hover:text-[#365314] transition">
+            <span>❋</span> Taxonomia
+          </button>
+          <button data-nav="concepts" class="w-full text-left px-4 py-2.5 rounded-full flex items-center gap-3 text-slate-700 hover:bg-[#ecfccb] hover:text-[#365314] transition">
+            <span>◈</span> Conceitos
+          </button>
+          <button data-nav="contribute" class="w-full text-left px-4 py-2.5 rounded-full flex items-center gap-3 text-slate-700 hover:bg-[#ecfccb] hover:text-[#365314] transition">
+            <span>＋</span> Registre você mesmo!
+          </button>
+        </nav>
+
+        <div class="mt-6 pt-5 border-t border-slate-100">
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            Esta é a versão de <strong>consulta (App 2)</strong>. Os dados são congelados a partir de um pacote exportado do aplicativo de coleta/curadoria (App 1).
+          </p>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-[#ecfccb] text-[#365314] text-xs font-medium flex items-center justify-between">
+        <span class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-lime-600"></span>
+          <span>Modo Consulta</span>
+        </span>
+        <span class="font-bold text-[10px] uppercase">Read-Only</span>
+      </div>
+    </aside>
+
+    <!-- =====================================================================
+         TELA 1: INÍCIO (APRESENTAÇÃO DO ATLAS)
+         ===================================================================== -->
+    <main id="view-home" class="px-5 pt-6 pb-4 view-fade">
+      <div class="flex flex-col items-center text-center">
+        <!-- Emblema SVG Circular -->
+        <div class="w-44 h-44 rounded-full bg-white p-2 shadow-md border border-slate-200/80 mb-5 transition-transform duration-300 hover:-translate-y-1">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <defs>
+              <clipPath id="atlas-pool-clip"><circle cx="100" cy="100" r="94" /></clipPath>
+            </defs>
+            <g clip-path="url(#atlas-pool-clip)">
+              <rect width="200" height="200" fill="#fafaf9" />
+              <circle cx="132" cy="52" r="24" fill="#fef9c3" />
+              <path d="M0,104 Q50,86 100,104 T200,104 L200,200 L0,200 Z" fill="#cffafe" />
+              <path d="M0,122 Q55,138 112,118 T200,124 L200,200 L0,200 Z" fill="#67e8f9" opacity="0.65" />
+              <path d="M0,140 Q68,124 134,142 T200,136 L200,200 L0,200 Z" fill="#0891b2" opacity="0.24" />
+              <g transform="translate(96, 128) rotate(-4)">
+                <path d="M-28,0 C-15,-16 12,-16 26,0 C12,16 -15,16 -28,0 Z" fill="#bef264" stroke="#365314" stroke-width="2.2" />
+                <path d="M24,0 L42,-13 L37,0 L42,13 Z" fill="#d9f99d" stroke="#365314" stroke-width="2.2" stroke-linejoin="round" />
+                <circle cx="-14" cy="-2" r="3" fill="#365314" />
+              </g>
+              <path d="M-10,200 L-10,134 Q22,118 46,148 Q64,174 82,200 Z" fill="#1e293b" />
+              <path d="M124,200 Q146,162 174,146 Q194,136 212,150 L212,200 Z" fill="#334155" />
+            </g>
+            <circle cx="100" cy="100" r="94" fill="none" stroke="#0f172a" stroke-width="3" />
+          </svg>
+        </div>
+
+        <span class="px-3 py-1 rounded-full bg-[#ecfccb] text-[#365314] text-[10px] font-bold uppercase tracking-wider mb-3">
+          Snapshot Congelado · Somente Leitura
+        </span>
+
+        <h1 class="font-display font-bold text-xl leading-snug text-slate-900 uppercase max-w-xs">
+          Atlas de Ictiofauna de Poças de Maré
+        </h1>
+        <p class="text-xs text-slate-500 mt-1.5 mb-5 max-w-xs">
+          Consulte galerias científicas, fichas taxonômicas e conceitos biológicos, ecológicos e morfológicos validados.
+        </p>
+
+        <!-- 4 Bolhas Numéricas -->
+        <div class="grid grid-cols-4 gap-2.5 w-full mb-5">
+          <button data-nav="gallery" class="bg-[#d9f99d] text-[#365314] rounded-3xl py-3.5 px-1 shadow-sm hover:-translate-y-2 transition-transform duration-200 flex flex-col items-center justify-center">
+            <span id="stat-photos" class="font-display font-bold text-xl leading-none">0</span>
+            <span class="text-[10px] font-semibold mt-1">Fotos</span>
+          </button>
+          <button data-nav="gallery" class="bg-[#cffafe] text-[#0891b2] rounded-3xl py-3.5 px-1 shadow-sm hover:-translate-y-2 transition-transform duration-200 flex flex-col items-center justify-center">
+            <span id="stat-species" class="font-display font-bold text-xl leading-none">0</span>
+            <span class="text-[10px] font-semibold mt-1">Espécies</span>
+          </button>
+          <button data-nav="taxonomy" class="bg-[#fef9c3] text-[#713f12] rounded-3xl py-3.5 px-1 shadow-sm hover:-translate-y-2 transition-transform duration-200 flex flex-col items-center justify-center">
+            <span id="stat-families" class="font-display font-bold text-xl leading-none">0</span>
+            <span class="text-[10px] font-semibold mt-1">Famílias</span>
+          </button>
+          <button data-nav="concepts" class="bg-slate-100 text-slate-700 rounded-3xl py-3.5 px-1 shadow-sm hover:-translate-y-2 transition-transform duration-200 flex flex-col items-center justify-center">
+            <span id="stat-concepts" class="font-display font-bold text-xl leading-none">0</span>
+            <span class="text-[10px] font-semibold mt-1">Conceitos</span>
+          </button>
+        </div>
+
+        <div class="flex gap-2.5 w-full">
+          <button data-nav="gallery" class="flex-1 py-3 rounded-full bg-[#bef264] text-[#365314] font-display font-bold text-xs shadow-sm hover:bg-[#d9f99d] transition">
+            Explorar Galeria
+          </button>
+          <button data-nav="concepts" class="flex-1 py-3 rounded-full bg-[#cffafe] text-[#0891b2] font-display font-bold text-xs shadow-sm hover:bg-[#a5f3fc] transition">
+            Ler Conceitos
+          </button>
+        </div>
+      </div>
+
+      <!-- Destaques do Release -->
+      <div class="mt-6 bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-display font-bold text-xs uppercase tracking-wider text-slate-800">Informações do Pacote</span>
+          <span id="release-version" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600"></span>
+        </div>
+        <p class="text-[11px] text-slate-600 leading-relaxed">
+          Publicado em <strong id="release-date" class="text-slate-900"></strong>. Nenhuma permissão de escrita, câmera ou exclusão está ativa neste aplicativo.
+        </p>
+      </div>
+    </main>
+
+    <!-- =====================================================================
+         TELA 2: GALERIA POR ESPÉCIES (COM FILTRO IN SITU / LABORATÓRIO)
+         ===================================================================== -->
+    <section id="view-gallery" class="hidden px-4 pt-5 pb-4 view-fade">
+      <div class="mb-4">
+        <h2 class="font-display font-bold text-2xl text-slate-900 leading-tight">GALERIA DE ESPÉCIES</h2>
+        <p class="text-xs text-slate-500">Registros fotográficos validados (in situ &amp; laboratório)</p>
+      </div>
+
+      <div class="relative mb-3">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"/>
+          <path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+        </svg>
+        <input id="gallery-search" type="search" placeholder="Buscar espécie, nome popular ou família..." class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+      </div>
+
+      <!-- Filtro de Contexto (In situ / Laboratório) -->
+      <div class="flex gap-2 mb-3">
+        <button data-ctx="all" class="ctx-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-white transition">Todos</button>
+        <button data-ctx="in_situ" class="ctx-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 transition">In situ</button>
+        <button data-ctx="laboratorio" class="ctx-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 transition">Laboratório</button>
+      </div>
+
+      <div id="gallery-grid" class="grid grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- =====================================================================
+         TELA 3: FICHAS TAXONÔMICAS (DROPDOWN LIMPO)
+         ===================================================================== -->
+    <section id="view-taxonomy" class="hidden px-4 pt-5 pb-4 view-fade">
+      <div class="mb-4">
+        <h2 class="font-display font-bold text-2xl text-slate-900 leading-tight">TAXONOMIA</h2>
+        <p class="text-xs text-slate-500">Hierarquia científica e status de conservação</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm mb-4">
+        <label for="tax-select" class="block text-[11px] font-semibold text-slate-600 mb-2">Selecione uma espécie:</label>
+        <select id="tax-select" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]"></select>
+      </div>
+
+      <div id="tax-card" class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4"></div>
+    </section>
+
+    <!-- =====================================================================
+         TELA 4: CONCEITOS (BIOLOGIA, ECOLOGIA & MORFOLOGIA)
+         ===================================================================== -->
+    <section id="view-concepts" class="hidden px-4 pt-5 pb-4 view-fade">
+      <div class="mb-4">
+        <h2 class="font-display font-bold text-2xl text-slate-900 leading-tight">CONCEITOS</h2>
+        <p class="text-xs text-slate-500">Síntese biológica, ecológica e morfológica por espécie</p>
+      </div>
+
+      <!-- Seletor retrátil da espécie -->
+      <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm mb-4">
+        <label for="concept-select" class="block text-[11px] font-semibold text-slate-600 mb-2">Espécie em leitura:</label>
+        <select id="concept-select" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]"></select>
+      </div>
+
+      <!-- Abas de filtro de eixo conceitual -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+        <button data-axis="all" class="axis-pill shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900 text-white transition">Todos</button>
+        <button data-axis="biology" class="axis-pill shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 transition">Biologia</button>
+        <button data-axis="ecology" class="axis-pill shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 transition">Ecologia</button>
+        <button data-axis="morphology" class="axis-pill shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 transition">Morfologia</button>
+      </div>
+
+      <div id="concepts-container" class="space-y-3"></div>
+    </section>
+
+    <!-- =====================================================================
+         TELA 5: REGISTRE VOCÊ MESMO! (FILA DE MODERAÇÃO — MODELO 2)
+         ===================================================================== -->
+    <section id="view-contribute" class="hidden px-4 pt-5 pb-4 view-fade">
+      <div class="mb-4">
+        <h2 class="font-display font-bold text-2xl text-slate-900 leading-tight">REGISTRE VOCÊ MESMO!</h2>
+        <p class="text-xs text-slate-500">Envie um registro para revisão científica antes de entrar no Atlas</p>
+      </div>
+
+      <!-- Alternador: Formulário de envio / Fila de moderação (simulação do painel do curador) -->
+      <div class="flex gap-2 mb-4 bg-white p-1.5 rounded-full border border-slate-200/80 shadow-sm">
+        <button id="contrib-tab-form" class="flex-1 py-2 rounded-full text-[11px] font-bold bg-[#bef264] text-[#365314] transition">
+          Enviar Registro
+        </button>
+        <button id="contrib-tab-queue" class="flex-1 py-2 rounded-full text-[11px] font-bold text-slate-600 transition flex items-center justify-center gap-1.5">
+          <span>Fila de Curadoria</span>
+          <span id="pending-count-badge" class="px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[9px] font-bold">0</span>
+        </button>
+      </div>
+
+      <!-- Sub-aba 1: Formulário do usuário -->
+      <form id="contrib-form" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-[#fafaf9] p-4 text-center">
+          <div id="contrib-preview-wrap" class="hidden mb-3">
+            <img id="contrib-preview-img" src="" alt="Prévia do registro" class="w-full h-44 object-cover rounded-xl bg-slate-900" />
+            <button type="button" id="contrib-remove-img" class="mt-2 text-[11px] font-semibold text-rose-600">Remover foto</button>
+          </div>
+          <label for="contrib-file" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#bef264] text-[#365314] font-bold text-xs cursor-pointer hover:bg-[#d9f99d] transition">
+            <span>◎</span> Tirar foto ou escolher arquivo
+          </label>
+          <input id="contrib-file" type="file" accept="image/*" capture="environment" class="hidden" />
+          <p class="text-[10px] text-slate-400 mt-2">O registro entra como pendente até sua aprovação.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Espécie sugerida *</label>
+            <input id="c-species" required type="text" placeholder="Ex: Bathygobius soporator" class="w-full px-3 py-2 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Nome popular</label>
+            <input id="c-common" type="text" placeholder="Ex: Maria-da-toca" class="w-full px-3 py-2 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Família (opcional)</label>
+            <input id="c-family" type="text" placeholder="Ex: Gobiidae" class="w-full px-3 py-2 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Contexto</label>
+            <select id="c-context" class="w-full px-3 py-2 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]">
+              <option value="in_situ">In situ (campo)</option>
+              <option value="laboratorio">Laboratório</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Localidade *</label>
+            <input id="c-locality" required type="text" placeholder="Ex: Praia do Araçagy" class="w-full px-3 py-2 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Data</label>
+            <input id="c-date" type="date" class="w-full px-3 py-2 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Seu nome / contato (opcional)</label>
+          <input id="c-author" type="text" placeholder="Ex: João Silva (@joao)" class="w-full px-3 py-2 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Descrição / observações</label>
+          <textarea id="c-desc" rows="2" placeholder="Substrato, tamanho aproximado, maré, comportamento..." class="w-full px-3 py-2 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-full bg-slate-900 text-white font-display font-bold text-xs hover:bg-slate-800 transition">
+          Enviar para revisão científica →
+        </button>
+      </form>
+
+      <!-- Sub-aba 2: Fila de curadoria (prévia de como você revisa, corrige e aprova) -->
+      <div id="contrib-queue-wrap" class="hidden space-y-3">
+        <div class="bg-[#cffafe] text-[#0891b2] rounded-2xl p-3 text-[11px] leading-relaxed">
+          <strong>Prévia do Painel do Curador:</strong> aqui chegam os envios com status <code>pendente</code>. No app final, essa fila fica ligada ao backend (ex.: Supabase/Firebase) e protegida por login.
+        </div>
+        <div id="contrib-queue-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODAL: ATLAS CIENTÍFICO (CARROSSEL SOMENTE LEITURA)
+         ===================================================================== -->
+    <div id="modal-atlas" class="fixed inset-0 z-50 hidden bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-[480px] h-full sm:h-[92vh] sm:rounded-3xl bg-[#fafaf9] overflow-y-auto relative flex flex-col shadow-2xl">
+        <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-md border-b border-slate-200/70 px-4 h-14 flex items-center justify-between">
+          <button id="btn-atlas-close" class="text-xs font-semibold text-slate-700 flex items-center gap-1">
+            <span>‹</span> Voltar
+          </button>
+          <span class="font-display font-bold text-sm text-slate-900">ATLAS CIENTÍFICO</span>
+          <button id="btn-atlas-to-concepts" class="text-xs font-semibold text-[#0891b2]">Conceitos →</button>
+        </div>
+
+        <div class="p-4 pb-10">
+          <h2 id="atlas-name" class="font-display font-bold text-2xl italic text-slate-900 leading-tight">Espécie</h2>
+          <p id="atlas-common" class="text-xs text-slate-500 mt-0.5 mb-3"></p>
+
+          <div class="flex flex-wrap gap-2 mb-4">
+            <span id="atlas-family" class="px-3 py-1 rounded-full bg-[#d9f99d] text-[#365314] text-[11px] font-semibold"></span>
+            <span id="atlas-context" class="px-3 py-1 rounded-full bg-[#cffafe] text-[#0891b2] text-[11px] font-semibold"></span>
+          </div>
+
+          <div class="relative rounded-3xl overflow-hidden bg-slate-900 aspect-[4/3] mb-3 shadow-sm flex items-center justify-center">
+            <img id="atlas-img" src="" alt="Fotografia científica" class="w-full h-full object-contain" />
+            <button id="atlas-prev" aria-label="Anterior" class="w-9 h-9 rounded-full bg-white/90 text-slate-900 font-bold text-lg absolute left-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center shadow">‹</button>
+            <button id="atlas-next" aria-label="Próxima" class="w-9 h-9 rounded-full bg-white/90 text-slate-900 font-bold text-lg absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center shadow">›</button>
+            <div id="atlas-counter" class="absolute bottom-2.5 left-3 bg-slate-900/75 text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-full">1 / 1</div>
+          </div>
+
+          <div id="atlas-thumbs" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-4"></div>
+
+          <!-- Descrição específica da foto -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 mb-3">
+            <span class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Descrição desta fotografia</span>
+            <p id="atlas-photo-desc" class="text-xs text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 text-xs space-y-1.5">
+            <div class="flex justify-between"><span class="text-slate-500">Localidade:</span><strong id="atlas-loc" class="text-slate-800"></strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Data:</span><strong id="atlas-date" class="text-slate-800"></strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Referência de escala:</span><strong id="atlas-scale" class="text-slate-800"></strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         BARRA DE NAVEGAÇÃO INFERIOR FIXA (5 ABAS)
+         ===================================================================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-2 flex items-center justify-around">
+      <button data-nav="home" class="bottom-tab flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-[10px] font-semibold transition">
+        <span class="text-base leading-none">⌂</span>
+        <span>Início</span>
+      </button>
+      <button data-nav="gallery" class="bottom-tab flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-[10px] font-semibold transition">
+        <span class="text-base leading-none">▤</span>
+        <span>Galeria</span>
+      </button>
+      <button data-nav="taxonomy" class="bottom-tab flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-[10px] font-semibold transition">
+        <span class="text-base leading-none">❋</span>
+        <span>Taxonomia</span>
+      </button>
+      <button data-nav="concepts" class="bottom-tab flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-[10px] font-semibold transition">
+        <span class="text-base leading-none">◈</span>
+        <span>Conceitos</span>
+      </button>
+      <button data-nav="contribute" class="bottom-tab flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-[10px] font-semibold transition">
+        <span class="text-base leading-none">＋</span>
+        <span>Registre!</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-200"></div>
+
+  </div>
+
+  <script>
+    /* =========================================================================
+       SNAPSHOT CONGELADO (EXEMPLO DO JSON EXPORTADO PELO APP 1)
+       ========================================================================= */
+    function fishSvg(name, subtitle, bodyColor, accentColor, isLab) {
+      const bg = isLab ? '#ffffff' : '#fafaf9';
+      const water = isLab ? '#e2e8f0' : '#cffafe';
+      const scaleBar = isLab
+        ? '<line x1="60" y1="455" x2="220" y2="455" stroke="#0f172a" stroke-width="5"/><line x1="60" y1="445" x2="60" y2="465" stroke="#0f172a" stroke-width="4"/><line x1="140" y1="448" x2="140" y2="462" stroke="#0f172a" stroke-width="3"/><line x1="220" y1="445" x2="220" y2="465" stroke="#0f172a" stroke-width="4"/><text x="115" y="438" font-family="sans-serif" font-size="16" font-weight="bold" fill="#0f172a">5 cm</text>'
+        : '';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+        <rect width="800" height="600" fill="${bg}"/>
+        <path d="M0,330 Q200,295 400,330 T800,330 L800,600 L0,600 Z" fill="${water}" opacity="0.65"/>
+        <g transform="translate(400, 275)">
+          <ellipse cx="0" cy="0" rx="158" ry="66" fill="${bodyColor}" stroke="#0f172a" stroke-width="5"/>
+          <path d="M148,0 L224,-58 L206,0 L224,58 Z" fill="${accentColor}" stroke="#0f172a" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M-38,-62 C0,-102 64,-102 90,-55" fill="${accentColor}" stroke="#0f172a" stroke-width="4"/>
+          <rect x="-46" y="-44" width="18" height="88" rx="8" fill="${accentColor}" opacity="0.45"/>
+          <rect x="0" y="-50" width="18" height="100" rx="8" fill="${accentColor}" opacity="0.45"/>
+          <rect x="46" y="-44" width="18" height="88" rx="8" fill="${accentColor}" opacity="0.45"/>
+          <circle cx="-94" cy="-12" r="11" fill="#0f172a"/>
+          <circle cx="-97" cy="-15" r="3.5" fill="#fff"/>
+        </g>
+        ${scaleBar}
+        <text x="52" y="520" font-family="Georgia,serif" font-style="italic" font-size="38" fill="#0f172a">${name}</text>
+        <text x="52" y="554" font-family="sans-serif" font-size="18" fill="#334155">${subtitle}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const ATLAS_SNAPSHOT = {
+      version: 'v1.0-demo',
+      exportedAt: '01/01/2027',
+      species: [
+        {
+          id: 'bathygobius-soporator',
+          name: 'Bathygobius soporator',
+          commonName: 'Amboré / Maria-da-toca',
+          kingdom: 'Animalia',
+          phylum: 'Chordata',
+          className: 'Actinopterygii',
+          order: 'Gobiiformes',
+          family: 'Gobiidae',
+          genus: 'Bathygobius',
+          status: 'LC — Pouco Preocupante',
+          concepts: {
+            biology: 'Espécie onívora-invertívora de pequeno porte, alimentando-se principalmente de anfípodes, copépodes e poliquetas bentônicos. Apresenta reprodução com cuidado parental do macho, que protege a desova aderida ao substrato rochoso.',
+            ecology: 'Residente típica de poças de maré rochosas e mistas na zona intertidal. Tolera amplas variações de temperatura, salinidade e oxigênio dissolvido durante a baixa-mar, utilizando fendas e areia como refúgio contra predadores.',
+            morphology: 'Corpo alongado e levemente deprimido anteriormente. Possui nadadeiras pélvicas fusionadas formando uma ventosa para fixação ao substrato. Coloração críptica variável entre tons oliváceos e areia, com manchas escuras irregulares.'
+          },
+          photos: [
+            {
+              id: 'p1',
+              context: 'in_situ',
+              locality: 'Praia do Araçagy — Poça 02',
+              date: '20/12/2026',
+              scale: 'Sem escala (registro in situ)',
+              description: 'Indivíduo adulto camuflado sobre substrato arenoso-rochoso durante baixa-mar de sizígia, demonstrando padrão críptico claro.',
+              url: fishSvg('Bathygobius soporator', 'In situ · Araçagy', '#bef264', '#365314', false)
+            },
+            {
+              id: 'p2',
+              context: 'laboratorio',
+              locality: 'Bancada — LabAqua (UFMA)',
+              date: '21/12/2026',
+              scale: 'Barra 5 cm',
+              description: 'Vista lateral padronizada em aquário de fotografia científica com fundo neutro para morfometria e contagem de raios.',
+              url: fishSvg('Bathygobius soporator', 'Laboratório · Vista lateral', '#d9f99d', '#0891b2', true)
+            }
+          ]
+        },
+        {
+          id: 'abudefduf-saxatilis',
+          name: 'Abudefduf saxatilis',
+          commonName: 'Sargentinho',
+          kingdom: 'Animalia',
+          phylum: 'Chordata',
+          className: 'Actinopterygii',
+          order: 'Ovalentaria',
+          family: 'Pomacentridae',
+          genus: 'Abudefduf',
+          status: 'LC — Pouco Preocupante',
+          concepts: {
+            biology: 'Onívoro oportunista que forrageia algas bentônicas, microcrustáceos e zooplâncton. Os machos assumem coloração azulada intensa durante o período reprodutivo enquanto defendem os ninhos.',
+            ecology: 'Utiliza poças de maré rasas como área de berçário para juvenis. É comum observar pequenos agregados ativos nadando próximos às bordas rochosas submersas em busca de abrigo e alimento.',
+            morphology: 'Corpo alto e comprimido lateralmente, com cinco barras verticais escuras bem definidas sobre o fundo prateado-amarelado. Nadadeira caudal bifurcada garantindo boa manobrabilidade.'
+          },
+          photos: [
+            {
+              id: 'p3',
+              context: 'in_situ',
+              locality: 'Ponta da Areia — Poça 01',
+              date: '26/12/2026',
+              scale: 'Sem escala (registro in situ)',
+              description: 'Juvenil isolado em borda submersa de rocha, exibindo as cinco barras verticais diagnósticas.',
+              url: fishSvg('Abudefduf saxatilis', 'In situ · Ponta da Areia', '#fef9c3', '#1e293b', false)
+            }
+          ]
+        },
+        {
+          id: 'scartella-cristata',
+          name: 'Scartella cristata',
+          commonName: 'Blênio-de-crista',
+          kingdom: 'Animalia',
+          phylum: 'Chordata',
+          className: 'Actinopterygii',
+          order: 'Blenniiformes',
+          family: 'Blenniidae',
+          genus: 'Scartella',
+          status: 'LC — Pouco Preocupante',
+          concepts: {
+            biology: 'Herbívoro-detritívoro bentônico, raspando algas filamentosas e biofilme de rochas intertidais. Deposita ovos adesivos em fendas protegidas.',
+            ecology: 'Altamente associado a substratos consolidados com cobertura algal. Apresenta comportamento territorialista e forte fidelidade à toca.',
+            morphology: 'Ausência de escamas e presença de uma crista de cirros nucais característicos sobre a cabeça. Nadadeira dorsal contínua e longa estendendo-se até próximo à caudal.'
+          },
+          photos: [
+            {
+              id: 'p4',
+              context: 'laboratorio',
+              locality: 'Bancada — LabAqua (UFMA)',
+              date: '29/12/2026',
+              scale: 'Barra 5 cm',
+              description: 'Registro lateral com destaque para os cirros cefálicos e a nadadeira dorsal contínua.',
+              url: fishSvg('Scartella cristata', 'Laboratório · Vista lateral', '#67e8f9', '#334155', true)
+            }
+          ]
+        }
+      ]
+    };
+
+    /* =========================================================================
+       ESTADO & NAVEGAÇÃO
+       ========================================================================= */
+    let activeCtxFilter = 'all';
+    let activeAxisFilter = 'all';
+    let currentAtlasSp = null;
+    let currentAtlasIdx = 0;
+
+    // Fila local simulando a tabela `submissions` do Modelo 2 (backend)
+    let pendingSubmissions = [];
+    let contribDataUrl = null;
+
+    const VIEWS = ['home', 'gallery', 'taxonomy', 'concepts', 'contribute'];
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      setTimeout(() => el.classList.add('opacity-0'), 2600);
+    }
+
+    function navigate(view) {
+      VIEWS.forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.bottom-tab').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.classList.toggle('bg-[#ecfccb]', active);
+        btn.classList.toggle('text-[#365314]', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+      closeDrawer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openDrawer() {
+      document.getElementById('drawer-backdrop').classList.remove('opacity-0', 'pointer-events-none');
+      document.getElementById('drawer-panel').classList.remove('-translate-x-full');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer-backdrop').classList.add('opacity-0', 'pointer-events-none');
+      document.getElementById('drawer-panel').classList.add('-translate-x-full');
+    }
+
+    document.getElementById('btn-open-drawer').addEventListener('click', openDrawer);
+    document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+    document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+    document.getElementById('btn-brand-home').addEventListener('click', () => navigate('home'));
+    document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => navigate(el.dataset.nav)));
+
+    /* =========================================================================
+       RENDERIZAÇÃO DAS TELAS
+       ========================================================================= */
+    function initStats() {
+      const totalPhotos = ATLAS_SNAPSHOT.species.reduce((acc, s) => acc + s.photos.length, 0);
+      const families = new Set(ATLAS_SNAPSHOT.species.map(s => s.family));
+      document.getElementById('stat-photos').textContent = totalPhotos;
+      document.getElementById('stat-species').textContent = ATLAS_SNAPSHOT.species.length;
+      document.getElementById('stat-families').textContent = families.size;
+      document.getElementById('stat-concepts').textContent = ATLAS_SNAPSHOT.species.length * 3;
+      document.getElementById('release-version').textContent = ATLAS_SNAPSHOT.version;
+      document.getElementById('release-date').textContent = ATLAS_SNAPSHOT.exportedAt;
+    }
+
+    function renderGallery() {
+      const q = (document.getElementById('gallery-search').value || '').trim().toLowerCase();
+      const grid = document.getElementById('gallery-grid');
+
+      const list = ATLAS_SNAPSHOT.species.filter(sp => {
+        const matchQuery = !q || sp.name.toLowerCase().includes(q) || sp.family.toLowerCase().includes(q) || sp.commonName.toLowerCase().includes(q);
+        const matchCtx = activeCtxFilter === 'all' || sp.photos.some(p => p.context === activeCtxFilter);
+        return matchQuery && matchCtx;
+      });
+
+      grid.innerHTML = list.map(sp => {
+        const filteredPhotos = activeCtxFilter === 'all' ? sp.photos : sp.photos.filter(p => p.context === activeCtxFilter);
+        const cover = filteredPhotos[0] || sp.photos[0];
+        return `
+          <article onclick="openAtlas('${sp.id}')" class="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm cursor-pointer hover:-translate-y-1 transition">
+            <div class="relative aspect-[4/3] bg-slate-100">
+              <img src="${cover.url}" alt="${sp.name}" class="w-full h-full object-cover" />
+              <span class="absolute top-2 right-2 bg-[#cffafe] text-[#0891b2] text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">${sp.photos.length} ${sp.photos.length === 1 ? 'foto' : 'fotos'}</span>
+            </div>
+            <div class="p-3">
+              <h3 class="font-display font-bold text-xs italic text-slate-900 truncate">${sp.name}</h3>
+              <p class="text-[10px] text-slate-500 truncate">${sp.commonName}</p>
+              <span class="inline-block mt-2 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[9px] font-semibold">${sp.family}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('gallery-search').addEventListener('input', renderGallery);
+    document.querySelectorAll('.ctx-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCtxFilter = btn.dataset.ctx;
+        document.querySelectorAll('.ctx-pill').forEach(b => {
+          const on = b.dataset.ctx === activeCtxFilter;
+          b.className = `ctx-pill px-3 py-1 rounded-full text-[11px] font-semibold transition ${on ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'}`;
+        });
+        renderGallery();
+      });
+    });
+
+    function populateSelectors() {
+      const opts = ATLAS_SNAPSHOT.species.map(s => `<option value="${s.id}">${s.name} — ${s.commonName}</option>`).join('');
+      document.getElementById('tax-select').innerHTML = opts;
+      document.getElementById('concept-select').innerHTML = opts;
+      renderTaxonomy(ATLAS_SNAPSHOT.species[0].id);
+      renderConcepts(ATLAS_SNAPSHOT.species[0].id);
+    }
+
+    function renderTaxonomy(spId) {
+      const sp = ATLAS_SNAPSHOT.species.find(s => s.id === spId);
+      if (!sp) return;
+      document.getElementById('tax-card').innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h3 class="font-display font-bold text-xl italic text-slate-900">${sp.name}</h3>
+            <p class="text-xs text-slate-500">${sp.commonName}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-[#fef9c3] text-[#713f12] text-[10px] font-bold shrink-0">${sp.status.split(' ')[0]}</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="bg-[#fafaf9] rounded-2xl p-3"><span class="block text-[10px] text-slate-400 font-semibold uppercase">Reino</span><strong>${sp.kingdom}</strong></div>
+          <div class="bg-[#fafaf9] rounded-2xl p-3"><span class="block text-[10px] text-slate-400 font-semibold uppercase">Filo</span><strong>${sp.phylum}</strong></div>
+          <div class="bg-[#fafaf9] rounded-2xl p-3"><span class="block text-[10px] text-slate-400 font-semibold uppercase">Classe</span><strong>${sp.className}</strong></div>
+          <div class="bg-[#fafaf9] rounded-2xl p-3"><span class="block text-[10px] text-slate-400 font-semibold uppercase">Ordem</span><strong>${sp.order}</strong></div>
+          <div class="bg-[#fafaf9] rounded-2xl p-3"><span class="block text-[10px] text-slate-400 font-semibold uppercase">Família</span><strong>${sp.family}</strong></div>
+          <div class="bg-[#fafaf9] rounded-2xl p-3"><span class="block text-[10px] text-slate-400 font-semibold uppercase">Gênero</span><strong class="italic">${sp.genus}</strong></div>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button onclick="openAtlas('${sp.id}')" class="flex-1 py-2.5 rounded-full bg-[#bef264] text-[#365314] font-semibold text-xs">Ver Fotos (${sp.photos.length})</button>
+          <button onclick="jumpToConcepts('${sp.id}')" class="flex-1 py-2.5 rounded-full bg-[#cffafe] text-[#0891b2] font-semibold text-xs">Ver Conceitos</button>
+        </div>
+      `;
+    }
+
+    function renderConcepts(spId) {
+      const sp = ATLAS_SNAPSHOT.species.find(s => s.id === spId);
+      if (!sp) return;
+
+      const cards = [
+        { key: 'biology', title: 'Biologia', badge: 'bg-[#ecfccb] text-[#365314]', text: sp.concepts.biology },
+        { key: 'ecology', title: 'Ecologia', badge: 'bg-[#cffafe] text-[#0891b2]', text: sp.concepts.ecology },
+        { key: 'morphology', title: 'Morfologia', badge: 'bg-[#fef9c3] text-[#713f12]', text: sp.concepts.morphology }
+      ].filter(c => activeAxisFilter === 'all' || c.key === activeAxisFilter);
+
+      document.getElementById('concepts-container').innerHTML = cards.map(c => `
+        <article class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm">
+          <span class="inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mb-2.5 ${c.badge}">${c.title}</span>
+          <p class="text-xs text-slate-700 leading-relaxed">${c.text}</p>
+        </article>
+      `).join('') + `
+        <button onclick="openAtlas('${sp.id}')" class="w-full py-3 rounded-full bg-slate-900 text-white font-display font-bold text-xs hover:bg-slate-800 transition">
+          Abrir galeria fotográfica de ${sp.name} →
+        </button>
+      `;
+    }
+
+    window.jumpToConcepts = function(spId) {
+      document.getElementById('concept-select').value = spId;
+      renderConcepts(spId);
+      navigate('concepts');
+    };
+
+    document.getElementById('tax-select').addEventListener('change', (e) => renderTaxonomy(e.target.value));
+    document.getElementById('concept-select').addEventListener('change', (e) => renderConcepts(e.target.value));
+
+    document.querySelectorAll('.axis-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeAxisFilter = btn.dataset.axis;
+        document.querySelectorAll('.axis-pill').forEach(b => {
+          const on = b.dataset.axis === activeAxisFilter;
+          b.className = `axis-pill shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition ${on ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'}`;
+        });
+        renderConcepts(document.getElementById('concept-select').value);
+      });
+    });
+
+    /* =========================================================================
+       ATLAS CIENTÍFICO (CARROSSEL)
+       ========================================================================= */
+    window.openAtlas = function(spId) {
+      currentAtlasSp = ATLAS_SNAPSHOT.species.find(s => s.id === spId);
+      if (!currentAtlasSp) return;
+      currentAtlasIdx = 0;
+
+      document.getElementById('atlas-name').textContent = currentAtlasSp.name;
+      document.getElementById('atlas-common').textContent = currentAtlasSp.commonName;
+      document.getElementById('atlas-family').textContent = currentAtlasSp.family;
+
+      renderAtlasSlide();
+      document.getElementById('modal-atlas').classList.remove('hidden');
+    };
+
+    function renderAtlasSlide() {
+      const p = currentAtlasSp.photos[currentAtlasIdx];
+      document.getElementById('atlas-img').src = p.url;
+      document.getElementById('atlas-context').textContent = p.context === 'in_situ' ? 'In situ' : 'Laboratório';
+      document.getElementById('atlas-counter').textContent = `${currentAtlasIdx + 1} / ${currentAtlasSp.photos.length}`;
+      document.getElementById('atlas-photo-desc').textContent = p.description;
+      document.getElementById('atlas-loc').textContent = p.locality;
+      document.getElementById('atlas-date').textContent = p.date;
+      document.getElementById('atlas-scale').textContent = p.scale;
+
+      const multi = currentAtlasSp.photos.length > 1;
+      document.getElementById('atlas-prev').style.display = multi ? 'flex' : 'none';
+      document.getElementById('atlas-next').style.display = multi ? 'flex' : 'none';
+
+      document.getElementById('atlas-thumbs').innerHTML = currentAtlasSp.photos.map((ph, i) => `
+        <button onclick="setSlide(${i})" class="w-14 h-12 rounded-xl overflow-hidden border-2 shrink-0 ${i === currentAtlasIdx ? 'border-[#0891b2]' : 'border-transparent opacity-60'}">
+          <img src="${ph.url}" class="w-full h-full object-cover" />
+        </button>
+      `).join('');
+    }
+
+    window.setSlide = (i) => { currentAtlasIdx = i; renderAtlasSlide(); };
+    document.getElementById('atlas-prev').addEventListener('click', () => {
+      currentAtlasIdx = (currentAtlasIdx - 1 + currentAtlasSp.photos.length) % currentAtlasSp.photos.length;
+      renderAtlasSlide();
+    });
+    document.getElementById('atlas-next').addEventListener('click', () => {
+      currentAtlasIdx = (currentAtlasIdx + 1) % currentAtlasSp.photos.length;
+      renderAtlasSlide();
+    });
+    document.getElementById('btn-atlas-close').addEventListener('click', () => {
+      document.getElementById('modal-atlas').classList.add('hidden');
+    });
+    document.getElementById('btn-atlas-to-concepts').addEventListener('click', () => {
+      document.getElementById('modal-atlas').classList.add('hidden');
+      jumpToConcepts(currentAtlasSp.id);
+    });
+
+    /* =========================================================================
+       REGISTRE VOCÊ MESMO! (ENVIO + FILA DE MODERAÇÃO MODELO 2)
+       ========================================================================= */
+    function setContribTab(tab) {
+      const isForm = tab === 'form';
+      document.getElementById('contrib-form').classList.toggle('hidden', !isForm);
+      document.getElementById('contrib-queue-wrap').classList.toggle('hidden', isForm);
+      document.getElementById('contrib-tab-form').className = `flex-1 py-2 rounded-full text-[11px] font-bold transition ${isForm ? 'bg-[#bef264] text-[#365314]' : 'text-slate-600'}`;
+      document.getElementById('contrib-tab-queue').className = `flex-1 py-2 rounded-full text-[11px] font-bold transition flex items-center justify-center gap-1.5 ${!isForm ? 'bg-[#bef264] text-[#365314]' : 'text-slate-600'}`;
+      if (!isForm) renderModerationQueue();
+    }
+
+    document.getElementById('contrib-tab-form').addEventListener('click', () => setContribTab('form'));
+    document.getElementById('contrib-tab-queue').addEventListener('click', () => setContribTab('queue'));
+
+    document.getElementById('contrib-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        contribDataUrl = ev.target.result;
+        document.getElementById('contrib-preview-img').src = contribDataUrl;
+        document.getElementById('contrib-preview-wrap').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('contrib-remove-img').addEventListener('click', () => {
+      contribDataUrl = null;
+      document.getElementById('contrib-file').value = '';
+      document.getElementById('contrib-preview-wrap').classList.add('hidden');
+    });
+
+    document.getElementById('contrib-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!contribDataUrl) {
+        showToast('Adicione uma foto antes de enviar.');
+        return;
+      }
+      const sub = {
+        id: 'sub_' + Date.now(),
+        species: document.getElementById('c-species').value.trim(),
+        commonName: document.getElementById('c-common').value.trim() || 'Não informado',
+        family: document.getElementById('c-family').value.trim() || 'A definir',
+        context: document.getElementById('c-context').value,
+        locality: document.getElementById('c-locality').value.trim(),
+        date: document.getElementById('c-date').value || new Date().toLocaleDateString('pt-BR'),
+        author: document.getElementById('c-author').value.trim() || 'Colaborador',
+        description: document.getElementById('c-desc').value.trim() || 'Sem descrição adicional.',
+        url: contribDataUrl,
+        status: 'pendente'
+      };
+      pendingSubmissions.unshift(sub);
+      updatePendingBadge();
+      document.getElementById('contrib-form').reset();
+      contribDataUrl = null;
+      document.getElementById('contrib-preview-wrap').classList.add('hidden');
+      showToast('Registro enviado para a fila de curadoria!');
+      setContribTab('queue');
+    });
+
+    function updatePendingBadge() {
+      const badge = document.getElementById('pending-count-badge');
+      if (badge) badge.textContent = pendingSubmissions.length;
+    }
+
+    function renderModerationQueue() {
+      const list = document.getElementById('contrib-queue-list');
+      if (!pendingSubmissions.length) {
+        list.innerHTML = `<div class="bg-white rounded-3xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">Nenhum registro pendente na fila no momento.</div>`;
+        return;
+      }
+      list.innerHTML = pendingSubmissions.map(sub => `
+        <article class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <div class="flex gap-3">
+            <img src="${sub.url}" class="w-20 h-20 rounded-2xl object-cover shrink-0 bg-slate-100" />
+            <div class="min-w-0 flex-1 text-xs">
+              <span class="inline-block px-2 py-0.5 rounded-full bg-[#fef9c3] text-[#713f12] text-[9px] font-bold uppercase mb-1">Pendente</span>
+              <input id="edit-sp-${sub.id}" value="${sub.species}" class="w-full font-display font-bold italic text-slate-900 bg-[#fafaf9] border border-slate-200 rounded-lg px-2 py-0.5 text-xs mb-1" />
+              <div class="text-[10px] text-slate-500 truncate">${sub.locality} • ${sub.author}</div>
+            </div>
+          </div>
+          <textarea id="edit-desc-${sub.id}" rows="2" class="w-full bg-[#fafaf9] border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] text-slate-700">${sub.description}</textarea>
+          <div class="flex gap-2">
+            <button onclick="approveSubmission('${sub.id}')" class="flex-1 py-2 rounded-full bg-[#bef264] text-[#365314] font-bold text-[11px] hover:bg-[#d9f99d] transition">✓ Aprovar e publicar</button>
+            <button onclick="rejectSubmission('${sub.id}')" class="px-4 py-2 rounded-full bg-rose-50 text-rose-700 font-bold text-[11px] hover:bg-rose-100 transition">Recusar</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    window.approveSubmission = function(id) {
+      const idx = pendingSubmissions.findIndex(s => s.id === id);
+      if (idx === -1) return;
+      const sub = pendingSubmissions[idx];
+      const correctedName = (document.getElementById(`edit-sp-${id}`).value || sub.species).trim();
+      const correctedDesc = (document.getElementById(`edit-desc-${id}`).value || sub.description).trim();
+      const normId = correctedName.toLowerCase().replace(/\s+/g, '-');
+
+      let sp = ATLAS_SNAPSHOT.species.find(s => s.id === normId || s.name.toLowerCase() === correctedName.toLowerCase());
+      const newPhoto = {
+        id: 'ph_' + Date.now(),
+        context: sub.context,
+        locality: sub.locality,
+        date: sub.date,
+        scale: 'Registro colaborativo',
+        description: `${correctedDesc} (Enviado por ${sub.author})`,
+        url: sub.url
+      };
+
+      if (sp) {
+        sp.photos.push(newPhoto);
+      } else {
+        ATLAS_SNAPSHOT.species.push({
+          id: normId,
+          name: correctedName,
+          commonName: sub.commonName,
+          kingdom: 'Animalia',
+          phylum: 'Chordata',
+          className: 'Actinopterygii',
+          order: 'A classificar',
+          family: sub.family,
+          genus: correctedName.split(' ')[0],
+          status: 'NE — Não Avaliada',
+          concepts: {
+            biology: 'Informações biológicas em curadoria.',
+            ecology: 'Informações ecológicas em curadoria.',
+            morphology: 'Informações morfológicas em curadoria.'
+          },
+          photos: [newPhoto]
+        });
+      }
+
+      pendingSubmissions.splice(idx, 1);
+      updatePendingBadge();
+      initStats();
+      renderGallery();
+      populateSelectors();
+      renderModerationQueue();
+      showToast(`Aprovado e adicionado ao Atlas: ${correctedName}`);
+    };
+
+    window.rejectSubmission = function(id) {
+      pendingSubmissions = pendingSubmissions.filter(s => s.id !== id);
+      updatePendingBadge();
+      renderModerationQueue();
+      showToast('Registro recusado e removido da fila.');
+    };
+
+    window.addEventListener('load', () => {
+      initStats();
+      renderGallery();
+      populateSelectors();
+      updatePendingBadge();
+      navigate('home');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OceanLab AI — Acervo Fotográfico Científico</title>
+
+  <!-- Metatags PWA -->
+  <meta name="theme-color" content="#fafaf9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="OCEANLAB AI" />
+  <meta name="description" content="Acervo fotográfico científico offline para ecologia e ictiofauna de poças de maré." />
+
+  <!-- Tipografia Oficial: Space Grotesk (Títulos/Marca) e Inter (Leitura Científica) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          },
+          colors: {
+            sand: '#fafaf9',
+            limeSoft: '#d9f99d',
+            limeVivid: '#bef264',
+            limePale: '#ecfccb',
+            limeDeep: '#365314',
+            ocean: '#0891b2',
+            oceanPale: '#cffafe',
+            oceanGlow: '#67e8f9',
+            sunPale: '#fef9c3',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f3f2ee;
+      color: #0f172a;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: #fafaf9;
+      position: relative;
+      box-shadow: 0 0 60px rgba(15, 23, 42, 0.08);
+      padding-bottom: 92px;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .view-fade {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- =====================================================================
+         BARRA SUPERIOR MINIMALISTA
+         ===================================================================== -->
+    <header class="sticky top-0 z-30 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/70 px-4 flex items-center justify-between">
+      <button id="btn-open-drawer" aria-label="Abrir menu" class="w-10 h-10 rounded-full bg-[#d9f99d] text-[#365314] flex items-center justify-center hover:bg-[#bef264] transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+
+      <button id="btn-brand-home" class="flex items-center gap-2 focus:outline-none">
+        <span class="w-7 h-7 rounded-full overflow-hidden border border-slate-200 bg-white flex items-center justify-center shadow-sm">
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <rect width="64" height="64" fill="#fafaf9"/>
+            <circle cx="44" cy="18" r="8" fill="#fef9c3"/>
+            <path d="M0,34 Q16,28 32,34 T64,34 L64,64 L0,64 Z" fill="#cffafe"/>
+            <path d="M0,42 Q20,48 40,40 T64,44 L64,64 L0,64 Z" fill="#67e8f9" opacity="0.7"/>
+            <path d="M22,39 C27,33 36,33 41,39 C36,45 27,45 22,39 Z" fill="#bef264" stroke="#365314" stroke-width="1.5"/>
+            <path d="M0,64 L0,46 Q12,42 20,64 Z" fill="#1e293b"/>
+            <path d="M44,64 Q52,46 64,44 L64,64 Z" fill="#334155"/>
+          </svg>
+        </span>
+        <span class="font-display font-bold text-lg tracking-tight text-slate-900">OCEANLAB AI</span>
+      </button>
+
+      <span class="px-2.5 py-1.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-lime-600"></span>
+        <span>Offline</span>
+      </span>
+    </header>
+
+    <!-- =====================================================================
+         DRAWER LATERAL DESLIZANTE (☰)
+         ===================================================================== -->
+    <div id="drawer-backdrop" class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs opacity-0 pointer-events-none transition-opacity duration-200"></div>
+    <aside id="drawer-panel" class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] bg-white shadow-2xl p-5 flex flex-col justify-between -translate-x-full transition-transform duration-300 ease-out">
+      <div>
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-[#bef264] border-2 border-[#365314]"></span>
+            <span class="font-display font-bold text-base text-slate-900">OCEANLAB AI</span>
+          </div>
+          <button id="btn-close-drawer" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center hover:bg-slate-200">✕</button>
+        </div>
+
+        <nav class="space-y-1.5 text-sm font-medium">
+          <button data-nav="home" class="w-full text-left px-4 py-2.5 rounded-full flex items-center gap-3 text-slate-700 hover:bg-[#ecfccb] hover:text-[#365314] transition">
+            <span>⌂</span> Início
+          </button>
+          <button data-nav="camera" class="w-full text-left px-4 py-2.5 rounded-full flex items-center gap-3 text-slate-700 hover:bg-[#ecfccb] hover:text-[#365314] transition">
+            <span>◎</span> Capturar Mídia
+          </button>
+          <button data-nav="species" class="w-full text-left px-4 py-2.5 rounded-full flex items-center gap-3 text-slate-700 hover:bg-[#ecfccb] hover:text-[#365314] transition">
+            <span>▤</span> Galeria de Espécies
+          </button>
+          <button data-nav="taxonomy" class="w-full text-left px-4 py-2.5 rounded-full flex items-center gap-3 text-slate-700 hover:bg-[#ecfccb] hover:text-[#365314] transition">
+            <span>❋</span> Taxonomia
+          </button>
+          <button data-nav="archive" class="w-full text-left px-4 py-2.5 rounded-full flex items-center gap-3 text-slate-700 hover:bg-[#ecfccb] hover:text-[#365314] transition">
+            <span>▣</span> Acervo Offline
+          </button>
+        </nav>
+
+        <div class="mt-6 pt-5 border-t border-slate-100 space-y-2">
+          <button id="drawer-btn-demo" class="w-full px-4 py-2.5 rounded-full bg-[#cffafe] text-[#0891b2] text-xs font-semibold hover:bg-[#a5f3fc] transition">
+            ↓ Carregar Catálogo de Exemplo
+          </button>
+          <button id="drawer-btn-export-atlas" class="w-full px-4 py-2.5 rounded-full bg-[#bef264] text-[#365314] text-xs font-bold hover:bg-[#d9f99d] transition">
+            ◈ Exportar Pacote Atlas (App 2)
+          </button>
+          <button id="drawer-btn-export" class="w-full px-4 py-2.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">
+            ↗ Exportar Backup (JSON)
+          </button>
+          <button id="drawer-btn-clear" class="w-full px-4 py-2.5 rounded-full bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition">
+            ✕ Limpar Banco Local
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-[#ecfccb] text-[#365314] text-xs font-medium flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-lime-600"></span>
+        <span>OceanLabAcervoDB (IndexedDB)</span>
+      </div>
+    </aside>
+
+    <!-- =====================================================================
+         TELA 1: INÍCIO
+         ===================================================================== -->
+    <main id="view-home" class="px-5 pt-6 pb-4 view-fade">
+      <div class="flex flex-col items-center text-center">
+        <!-- Emblema SVG Circular Exclusivo da Poça de Maré -->
+        <div class="w-48 h-48 rounded-full bg-white p-2 shadow-md border border-slate-200/80 mb-5 transition-transform duration-300 hover:-translate-y-1">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <defs>
+              <clipPath id="hero-pool-clip">
+                <circle cx="100" cy="100" r="94" />
+              </clipPath>
+            </defs>
+            <g clip-path="url(#hero-pool-clip)">
+              <rect width="200" height="200" fill="#fafaf9" />
+              <circle cx="132" cy="52" r="24" fill="#fef9c3" />
+              <path d="M18,74 Q36,64 56,74 T92,74" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+              <path d="M0,104 Q50,86 100,104 T200,104 L200,200 L0,200 Z" fill="#cffafe" />
+              <path d="M0,122 Q55,138 112,118 T200,124 L200,200 L0,200 Z" fill="#67e8f9" opacity="0.65" />
+              <path d="M0,140 Q68,124 134,142 T200,136 L200,200 L0,200 Z" fill="#0891b2" opacity="0.24" />
+              <g transform="translate(96, 128) rotate(-4)">
+                <path d="M-28,0 C-15,-16 12,-16 26,0 C12,16 -15,16 -28,0 Z" fill="#bef264" stroke="#365314" stroke-width="2.2" />
+                <path d="M24,0 L42,-13 L37,0 L42,13 Z" fill="#d9f99d" stroke="#365314" stroke-width="2.2" stroke-linejoin="round" />
+                <circle cx="-14" cy="-2" r="3" fill="#365314" />
+                <path d="M-4,-8 C2,-18 11,-18 13,-7" fill="#d9f99d" stroke="#365314" stroke-width="1.6" />
+                <path d="M-2,6 L6,12" stroke="#365314" stroke-width="1.5" stroke-linecap="round"/>
+              </g>
+              <path d="M-10,200 L-10,134 Q22,118 46,148 Q64,174 82,200 Z" fill="#1e293b" />
+              <path d="M124,200 Q146,162 174,146 Q194,136 212,150 L212,200 Z" fill="#334155" />
+              <circle cx="52" cy="116" r="3" fill="#ffffff" opacity="0.9" />
+              <circle cx="62" cy="105" r="2" fill="#ffffff" opacity="0.85" />
+              <circle cx="136" cy="112" r="3" fill="#0891b2" opacity="0.3" />
+            </g>
+            <circle cx="100" cy="100" r="94" fill="none" stroke="#0f172a" stroke-width="3" />
+          </svg>
+        </div>
+
+        <h1 class="font-display font-bold text-lg leading-snug text-slate-900 tracking-tight uppercase max-w-xs">
+          Acervo Fotográfico Científico — Poças de Maré
+        </h1>
+        <p class="text-xs text-slate-500 mt-1 mb-5">
+          Curadoria offline (in situ &amp; laboratório) e exportação para o Atlas
+        </p>
+
+        <!-- 4 Bolhas Numéricas Flutuantes -->
+        <div class="grid grid-cols-4 gap-2.5 w-full mb-5">
+          <button data-nav="species" class="bg-[#d9f99d] text-[#365314] rounded-3xl py-3.5 px-1 shadow-sm hover:-translate-y-2 transition-transform duration-200 flex flex-col items-center justify-center">
+            <span id="stat-home-photos" class="font-display font-bold text-xl leading-none">0</span>
+            <span class="text-[10px] font-semibold mt-1">Espécimes</span>
+          </button>
+          <button data-nav="species" class="bg-[#cffafe] text-[#0891b2] rounded-3xl py-3.5 px-1 shadow-sm hover:-translate-y-2 transition-transform duration-200 flex flex-col items-center justify-center">
+            <span id="stat-home-species" class="font-display font-bold text-xl leading-none">0</span>
+            <span class="text-[10px] font-semibold mt-1">Espécies</span>
+          </button>
+          <button data-nav="taxonomy" class="bg-[#fef9c3] text-[#713f12] rounded-3xl py-3.5 px-1 shadow-sm hover:-translate-y-2 transition-transform duration-200 flex flex-col items-center justify-center">
+            <span id="stat-home-families" class="font-display font-bold text-xl leading-none">0</span>
+            <span class="text-[10px] font-semibold mt-1">Famílias</span>
+          </button>
+          <button data-nav="archive" class="bg-slate-100 text-slate-700 rounded-3xl py-3.5 px-1 shadow-sm hover:-translate-y-2 transition-transform duration-200 flex flex-col items-center justify-center">
+            <span class="font-display font-bold text-base leading-none">100%</span>
+            <span class="text-[10px] font-semibold mt-1">Offline</span>
+          </button>
+        </div>
+
+        <button id="btn-home-new-capture" class="px-7 py-3 rounded-full bg-[#bef264] text-[#365314] font-semibold text-sm shadow-sm hover:bg-[#d9f99d] active:scale-95 transition flex items-center gap-2 mb-6">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 012-2h3l1.5-2h5L16 6h3a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
+            <circle cx="12" cy="13" r="3.5"/>
+          </svg>
+          <span>Nova Captura</span>
+        </button>
+      </div>
+
+      <!-- Capturas Recentes -->
+      <div class="mt-1">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display font-bold text-xs uppercase tracking-wider text-slate-800">Capturas Recentes</h2>
+          <button data-nav="species" class="text-[11px] font-semibold text-[#0891b2]">Ver todas →</button>
+        </div>
+        <div id="home-recent-list" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
+        <div id="home-recent-empty" class="bg-white rounded-3xl border border-dashed border-slate-300 p-5 text-center hidden">
+          <p class="text-xs text-slate-500 mb-3">Seu acervo ainda está vazio. Capture uma foto ou carregue espécies de exemplo.</p>
+          <button id="btn-home-load-demo" class="px-4 py-2 rounded-full bg-[#cffafe] text-[#0891b2] text-xs font-semibold">Carregar Exemplo</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- =====================================================================
+         TELA 2: CÂMERA (MODO NATIVO — SEM STREAMING AO VIVO)
+         ===================================================================== -->
+    <section id="view-camera" class="hidden px-4 pt-5 pb-4 view-fade">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-slate-900 leading-tight">CAPTURAR MÍDIA</h2>
+          <p class="text-xs text-slate-500">Abre diretamente o app de câmera ou arquivos</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-[#ecfccb] text-[#365314] text-[10px] font-bold">Modo Nativo</span>
+      </div>
+
+      <!-- Painel limpo de seleção (sem streaming ao vivo) -->
+      <div id="camera-picker-panel" class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm mb-4">
+        <div class="flex flex-col items-center text-center mb-4">
+          <div class="w-14 h-14 rounded-full bg-[#ecfccb] text-[#365314] flex items-center justify-center mb-2.5">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 012-2h3l1.5-2h5L16 6h3a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
+              <circle cx="12" cy="13" r="3.5"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-base text-slate-900">Nova Fotografia ou Vídeo</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5 max-w-xs">
+            No app de câmera do celular você alterna livremente entre foto, vídeo e lentes frontal ou traseira.
+          </p>
+        </div>
+
+        <!-- 1. Câmera traseira nativa -->
+        <label for="input-cam-rear" class="w-full py-3.5 px-5 rounded-full bg-[#bef264] text-[#365314] font-display font-bold text-sm shadow-sm hover:bg-[#d9f99d] active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer mb-2.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 012-2h3l1.5-2h5L16 6h3a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
+            <circle cx="12" cy="13" r="3.5"/>
+          </svg>
+          <span>Abrir Câmera (Foto ou Vídeo)</span>
+        </label>
+        <input type="file" id="input-cam-rear" accept="image/*,video/*" capture="environment" class="hidden" />
+
+        <!-- 2. Câmera frontal e 3. Arquivos -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <label for="input-cam-front" class="py-2.5 px-3 rounded-full bg-[#cffafe] text-[#0891b2] font-semibold text-xs hover:bg-[#a5f3fc] active:scale-[0.98] transition flex items-center justify-center gap-1.5 cursor-pointer text-center">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 17h16M8 7l-3 3 3 3M16 17l3-3-3-3"/>
+            </svg>
+            <span>Câmera Frontal</span>
+          </label>
+          <input type="file" id="input-cam-front" accept="image/*,video/*" capture="user" class="hidden" />
+
+          <label for="input-cam-files" class="py-2.5 px-3 rounded-full bg-slate-100 text-slate-700 font-semibold text-xs hover:bg-slate-200 active:scale-[0.98] transition flex items-center justify-center gap-1.5 cursor-pointer text-center">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="16" rx="3"/>
+              <circle cx="8.5" cy="9.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 20"/>
+            </svg>
+            <span>Escolher Arquivos</span>
+          </label>
+          <input type="file" id="input-cam-files" accept="image/*,video/*" class="hidden" />
+        </div>
+      </div>
+
+      <!-- Painel de pré-visualização da foto/vídeo selecionado -->
+      <div id="camera-preview-panel" class="hidden bg-white rounded-3xl p-3 border border-slate-200/80 shadow-sm mb-4">
+        <div class="relative w-full aspect-[4/3] bg-slate-900 rounded-2xl overflow-hidden flex items-center justify-center mb-3">
+          <img id="camera-preview-img" class="hidden w-full h-full object-contain" alt="Prévia da foto selecionada" />
+          <video id="camera-preview-video" class="hidden w-full h-full object-contain" controls playsinline></video>
+          <span id="preview-badge" class="absolute top-2.5 left-2.5 bg-slate-900/75 text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-full"></span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="input-cam-rear" class="flex-1 py-2.5 px-3 rounded-full bg-[#ecfccb] text-[#365314] font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#d9f99d] transition">
+            <span>↺ Trocar / Nova Captura</span>
+          </label>
+          <button type="button" id="btn-remove-media" class="py-2.5 px-4 rounded-full bg-rose-50 text-rose-700 font-semibold text-xs hover:bg-rose-100 transition">
+            Remover
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulário Taxonômico Completo -->
+      <form id="capture-form" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="font-display font-bold text-sm text-slate-900">DADOS DA CAPTURA (TÁXON)</h3>
+          <span id="media-ready-pill" class="hidden px-2.5 py-0.5 rounded-full bg-[#ecfccb] text-[#365314] text-[10px] font-semibold">✓ Mídia pronta</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 relative">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Gênero *</label>
+            <input id="f-genus" type="text" required placeholder="Bathygobius" autocomplete="off" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Espécie *</label>
+            <input id="f-epithet" type="text" required placeholder="soporator" autocomplete="off" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+          </div>
+          <!-- Lista auto-suggest -->
+          <div id="suggest-dropdown" class="hidden absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-2xl shadow-lg z-20 max-h-40 overflow-y-auto"></div>
+        </div>
+
+        <div id="tax-match-badge" class="hidden px-3 py-1.5 rounded-full text-[11px] font-semibold"></div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Família</label>
+            <input id="f-family" type="text" placeholder="Gobiidae" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Nome comum</label>
+            <input id="f-common" type="text" placeholder="Amoreia-comum" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+          </div>
+        </div>
+
+        <!-- Contexto (in situ / laboratório) & Escala -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Contexto da foto</label>
+            <select id="f-context" class="w-full px-3 py-2.5 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]">
+              <option value="in_situ">In situ (campo)</option>
+              <option value="laboratorio">Laboratório</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Referência de escala</label>
+            <input id="f-scale" type="text" placeholder="Ex: Barra 5 cm / Sem escala" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Ordem</label>
+            <input id="f-order" type="text" placeholder="Gobiiformes" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Status IUCN / ICMBio</label>
+            <select id="f-status" class="w-full px-3 py-2.5 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]">
+              <option value="LC — Pouco Preocupante">LC — Pouco Preocupante</option>
+              <option value="NT — Quase Ameaçada">NT — Quase Ameaçada</option>
+              <option value="VU — Vulnerável">VU — Vulnerável</option>
+              <option value="EN — Em Perigo">EN — Em Perigo</option>
+              <option value="CR — Criticamente em Perigo">CR — Criticamente em Perigo</option>
+              <option value="DD — Dados Insuficientes">DD — Dados Insuficientes</option>
+              <option value="NE — Não Avaliada">NE — Não Avaliada</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Localidade / Habitat</label>
+          <input id="f-habitat" type="text" value="Poça de Maré — Zona Intertidal Mediana" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Temperatura / Parâmetros</label>
+          <input id="f-temp" type="text" placeholder="26.4°C" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Descrição / Notas científicas desta foto</label>
+          <textarea id="f-notes" rows="2" placeholder="Substrato rochoso, comportamento críptico, vista lateral..." class="w-full px-3.5 py-2 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]"></textarea>
+        </div>
+
+        <!-- Bloco retrátil: Conceitos (para alimentar a aba Conceitos do App 2) -->
+        <details class="bg-[#fafaf9] rounded-2xl p-3.5 border border-slate-200/80">
+          <summary class="font-display font-bold text-xs text-slate-800 cursor-pointer flex items-center justify-between">
+            <span>◈ Conceitos da Espécie (Biologia, Ecologia, Morfologia)</span>
+            <span class="text-[10px] text-[#0891b2]">Opcional</span>
+          </summary>
+          <div class="space-y-2.5 mt-3 pt-2 border-t border-slate-200/70">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Biologia</label>
+              <textarea id="f-biology" rows="2" placeholder="Dieta, reprodução, cuidado parental..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]"></textarea>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Ecologia</label>
+              <textarea id="f-ecology" rows="2" placeholder="Zona intertidal, substrato, tolerâncias..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]"></textarea>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-1 ml-1">Morfologia</label>
+              <textarea id="f-morphology" rows="2" placeholder="Nadadeiras, coloração, caracteres diagnósticos..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]"></textarea>
+            </div>
+          </div>
+        </details>
+
+        <div class="flex items-center gap-2.5 pt-2">
+          <button type="submit" class="flex-1 py-3 rounded-full bg-[#bef264] text-[#365314] font-display font-bold text-xs tracking-wide hover:bg-[#d9f99d] active:scale-[0.98] transition">
+            Salvar &amp; Anexar à Espécie →
+          </button>
+          <button type="button" id="btn-discard-capture" class="px-4 py-3 rounded-full border border-slate-200 text-slate-600 font-semibold text-xs hover:bg-slate-50 transition">
+            Limpar
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =====================================================================
+         TELA 3: ESPÉCIES (GALERIA CENTRAL)
+         ===================================================================== -->
+    <section id="view-species" class="hidden px-4 pt-5 pb-4 view-fade">
+      <div class="mb-4">
+        <h2 class="font-display font-bold text-2xl text-slate-900 leading-tight">GALERIA DE ESPÉCIES</h2>
+        <p class="text-xs text-slate-500">Catálogo Taxonômico Intertidal</p>
+      </div>
+
+      <div class="relative mb-3">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"/>
+          <path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+        </svg>
+        <input id="species-search" type="search" placeholder="Buscar por gênero, espécie ou família..." class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]" />
+      </div>
+
+      <div id="family-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-2"></div>
+
+      <div id="species-grid" class="grid grid-cols-2 gap-3"></div>
+
+      <div id="species-empty" class="hidden bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center mt-4">
+        <p class="font-display font-bold text-base text-slate-800 mb-1">Nenhuma espécie catalogada</p>
+        <p class="text-xs text-slate-500 mb-4">Capture uma mídia ou carregue o catálogo de exemplo de poças de maré.</p>
+        <button id="btn-species-load-demo" class="px-5 py-2.5 rounded-full bg-[#bef264] text-[#365314] text-xs font-bold">Carregar Catálogo de Exemplo</button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TELA 4: TAXONOMIA (SELETOR LIMPO + ÁRVORE)
+         ===================================================================== -->
+    <section id="view-taxonomy" class="hidden px-4 pt-5 pb-4 view-fade">
+      <div class="mb-4">
+        <h2 class="font-display font-bold text-2xl text-slate-900 leading-tight">TAXONOMIA</h2>
+        <p class="text-xs text-slate-500">Leitura científica limpa e árvore taxonômica</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm mb-4">
+        <label for="tax-quick-select" class="block text-[11px] font-semibold text-slate-600 mb-2">Selecione uma espécie:</label>
+        <select id="tax-quick-select" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#fafaf9] border border-slate-200 text-xs focus:outline-none focus:border-[#0891b2]">
+          <option value="">Selecione uma espécie...</option>
+        </select>
+        <div id="tax-quick-card" class="hidden mt-3 pt-3 border-t border-slate-100 text-xs text-slate-700 space-y-1.5"></div>
+      </div>
+
+      <div id="taxonomy-tree" class="space-y-2.5"></div>
+      <div id="taxonomy-empty" class="hidden bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center">
+        <p class="text-xs text-slate-500">Cadastre espécies ou carregue o exemplo para visualizar a árvore taxonômica.</p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TELA 5: ACERVO (GESTÃO OFFLINE & EXPORTAÇÃO PARA O APP 2)
+         ===================================================================== -->
+    <section id="view-archive" class="hidden px-4 pt-5 pb-4 view-fade">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-slate-900 leading-tight">ACERVO OFFLINE</h2>
+          <p class="text-xs text-slate-500">Gestão local e exportação para o Atlas</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-[#ecfccb] text-[#365314] text-[10px] font-bold">✓ OFFLINE</span>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-display font-bold text-lg text-slate-900 leading-tight">Acervo de<br/>Poças de Maré</h3>
+          <p class="text-[11px] text-slate-500 mt-1">OceanLabAcervoDB</p>
+        </div>
+        <div class="w-16 h-16 rounded-full border-2 border-slate-900 overflow-hidden shrink-0">
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <rect width="64" height="64" fill="#fafaf9"/>
+            <circle cx="44" cy="18" r="8" fill="#fef9c3"/>
+            <path d="M0,34 Q16,28 32,34 T64,34 L64,64 L0,64 Z" fill="#cffafe"/>
+            <path d="M0,42 Q20,48 40,40 T64,44 L64,64 L0,64 Z" fill="#67e8f9" opacity="0.7"/>
+            <path d="M22,39 C27,33 36,33 41,39 C36,45 27,45 22,39 Z" fill="#bef264" stroke="#365314" stroke-width="1.5"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 mb-5">
+        <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200/80 flex items-center justify-between text-xs">
+          <span class="text-slate-600 font-medium">Armazenamento Local</span>
+          <strong id="archive-size" class="text-slate-900">0 KB</strong>
+        </div>
+        <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200/80 flex items-center justify-between text-xs">
+          <span class="text-slate-600 font-medium">Sincronização pendente</span>
+          <strong class="text-lime-700">0 (100% Atualizado)</strong>
+        </div>
+        <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200/80 flex items-center justify-between text-xs">
+          <span class="text-slate-600 font-medium">Total catalogado</span>
+          <strong id="archive-totals" class="text-slate-900">0 mídias · 0 espécies</strong>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="btn-archive-export-atlas" class="w-full py-3.5 rounded-full bg-slate-900 text-white font-display font-bold text-xs hover:bg-slate-800 transition shadow-sm">
+          ◈ Exportar Pacote Atlas (App 2)
+        </button>
+        <button id="btn-archive-demo" class="w-full py-3 rounded-full bg-[#bef264] text-[#365314] font-bold text-xs hover:bg-[#d9f99d] transition">
+          ↓ Carregar Catálogo de Exemplo
+        </button>
+        <button id="btn-archive-export" class="w-full py-3 rounded-full bg-[#cffafe] text-[#0891b2] font-bold text-xs hover:bg-[#a5f3fc] transition">
+          ↗ Exportar Backup Bruto (JSON)
+        </button>
+        <button id="btn-archive-clear" class="w-full py-3 rounded-full bg-rose-50 text-rose-700 font-bold text-xs hover:bg-rose-100 transition">
+          ✕ Limpar Banco Local
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODAL: FICHA DA ESPÉCIE & ATLAS CIENTÍFICO (CARROSSEL)
+         ===================================================================== -->
+    <div id="modal-atlas" class="fixed inset-0 z-50 hidden bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-[480px] h-full sm:h-[92vh] sm:rounded-3xl bg-[#fafaf9] overflow-y-auto relative flex flex-col shadow-2xl">
+        <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-md border-b border-slate-200/70 px-4 h-14 flex items-center justify-between">
+          <button id="btn-atlas-back" class="text-xs font-semibold text-slate-700 flex items-center gap-1">
+            <span>‹</span> Voltar
+          </button>
+          <span class="font-display font-bold text-sm text-slate-900">ATLAS CIENTÍFICO</span>
+          <button id="btn-atlas-share" class="text-xs font-semibold text-[#0891b2]">Copiar ↗</button>
+        </div>
+
+        <div class="p-4 pb-24">
+          <h2 id="atlas-sci-name" class="font-display font-bold text-2xl italic text-slate-900 leading-tight">Espécie</h2>
+          <p id="atlas-sub" class="text-xs text-slate-500 mt-0.5 mb-3"></p>
+
+          <div class="flex flex-wrap gap-2 mb-4">
+            <span id="atlas-badge-count" class="px-3 py-1 rounded-full bg-[#cffafe] text-[#0891b2] text-[11px] font-semibold"></span>
+            <span id="atlas-badge-family" class="px-3 py-1 rounded-full bg-[#d9f99d] text-[#365314] text-[11px] font-semibold"></span>
+            <span id="atlas-badge-context" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold"></span>
+          </div>
+
+          <!-- Carrossel Principal (Foto ou Vídeo) -->
+          <div class="relative rounded-3xl overflow-hidden bg-slate-900 aspect-[4/3] mb-3 shadow-sm flex items-center justify-center">
+            <img id="atlas-img" src="" alt="Fotografia científica" class="hidden w-full h-full object-contain" />
+            <video id="atlas-video" controls playsinline class="hidden w-full h-full object-contain"></video>
+            <button id="atlas-prev" aria-label="Anterior" class="w-9 h-9 rounded-full bg-white/90 text-slate-900 font-bold text-lg absolute left-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center shadow">‹</button>
+            <button id="atlas-next" aria-label="Próxima" class="w-9 h-9 rounded-full bg-white/90 text-slate-900 font-bold text-lg absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center shadow">›</button>
+            <div id="atlas-counter" class="absolute bottom-2.5 left-3 bg-slate-900/75 text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-full">1 / 1</div>
+          </div>
+
+          <!-- Miniaturas -->
+          <div id="atlas-thumbs" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-4"></div>
+
+          <!-- Metadados -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 mb-3 text-xs space-y-1.5">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Data de registro:</span>
+              <strong id="atlas-date" class="text-slate-800">—</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Habitat / Local:</span>
+              <strong id="atlas-habitat" class="text-slate-800 text-right max-w-[65%]">—</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Escala:</span>
+              <strong id="atlas-scale" class="text-slate-800">—</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Parâmetros / Temp:</span>
+              <strong id="atlas-params" class="text-slate-800">—</strong>
+            </div>
+          </div>
+
+          <!-- Classificação Taxonômica -->
+          <details open class="bg-white rounded-3xl p-4 border border-slate-200/80 mb-3">
+            <summary class="font-display font-bold text-sm text-slate-900 cursor-pointer flex items-center justify-between">
+              <span>Classificação Taxonômica</span>
+              <span class="text-slate-400 text-xs">⌄</span>
+            </summary>
+            <div id="atlas-taxonomy-box" class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-700 space-y-1"></div>
+          </details>
+
+          <!-- Conceitos -->
+          <details class="bg-white rounded-3xl p-4 border border-slate-200/80 mb-3">
+            <summary class="font-display font-bold text-sm text-slate-900 cursor-pointer flex items-center justify-between">
+              <span>Conceitos (Biologia, Ecologia, Morfologia)</span>
+              <span class="text-slate-400 text-xs">⌄</span>
+            </summary>
+            <div id="atlas-concepts-box" class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-700 space-y-2"></div>
+          </details>
+
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 text-xs text-slate-700">
+            <span class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Descrição desta foto</span>
+            <p id="atlas-notes">—</p>
+          </div>
+
+          <!-- Ações de Remoção na Ficha da Espécie -->
+          <div class="mt-4 pt-4 border-t border-slate-200/70 flex items-center gap-2.5">
+            <button id="btn-atlas-delete-photo" class="flex-1 py-2.5 px-3 rounded-full bg-rose-50 text-rose-700 border border-rose-200/70 font-semibold text-xs hover:bg-rose-100 active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+              <span>🗑</span>
+              <span>Excluir foto</span>
+            </button>
+            <button id="btn-atlas-delete-species" class="flex-1 py-2.5 px-3 rounded-full bg-white text-rose-700 border border-rose-200 font-semibold text-xs hover:bg-rose-50 active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+              <span>✕</span>
+              <span>Excluir espécie</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-atlas-attach" class="fixed sm:absolute bottom-5 right-5 z-20 px-4 py-3 rounded-full bg-[#bef264] text-[#365314] font-bold text-xs shadow-lg hover:bg-[#d9f99d] active:scale-95 transition flex items-center gap-1.5">
+          <span>+</span> Anexar nova foto
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal de Confirmação Personalizado -->
+    <div id="modal-confirm" class="fixed inset-0 z-[70] hidden bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full max-w-xs bg-white rounded-3xl p-5 shadow-2xl border border-slate-200/80 text-center">
+        <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl">
+          🗑
+        </div>
+        <h3 id="confirm-title" class="font-display font-bold text-base text-slate-900 mb-1">Confirmar exclusão</h3>
+        <p id="confirm-message" class="text-xs text-slate-600 leading-relaxed mb-5"></p>
+        <div id="confirm-actions" class="flex flex-col gap-2"></div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         BARRA DE NAVEGAÇÃO INFERIOR FIXA (5 ABAS)
+         ===================================================================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-2 flex items-center justify-around">
+      <button data-nav="home" class="bottom-tab flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-[10px] font-semibold transition">
+        <span class="text-base leading-none">⌂</span>
+        <span>Início</span>
+      </button>
+      <button data-nav="camera" class="bottom-tab flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-[10px] font-semibold transition">
+        <span class="text-base leading-none">◎</span>
+        <span>Câmera</span>
+      </button>
+      <button data-nav="species" class="bottom-tab flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-[10px] font-semibold transition">
+        <span class="text-base leading-none">▤</span>
+        <span>Espécies</span>
+      </button>
+      <button data-nav="taxonomy" class="bottom-tab flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-[10px] font-semibold transition">
+        <span class="text-base leading-none">❋</span>
+        <span>Taxonomia</span>
+      </button>
+      <button data-nav="archive" class="bottom-tab flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-[10px] font-semibold transition">
+        <span class="text-base leading-none">▣</span>
+        <span>Acervo</span>
+      </button>
+    </nav>
+
+    <!-- Toast de feedback -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-200"></div>
+
+  </div>
+
+  <script>
+    /* =========================================================================
+       OCEANLAB AI — INDEXEDDB ('OceanLabAcervoDB') + LÓGICA COMPLETA
+       ========================================================================= */
+    const DB_NAME = 'OceanLabAcervoDB';
+    const DB_VERSION = 1;
+    const STORE_SPECIES = 'species';
+    const STORE_PHOTOS = 'photos';
+
+    let db = null;
+    let speciesList = [];
+    let photosList = [];
+    let activeFamilyFilter = 'Todas';
+
+    let capturedDataUrl = null;
+    let capturedMimeType = 'image/jpeg';
+
+    let currentAtlasKey = null;
+    let currentAtlasPhotos = [];
+    let currentSlide = 0;
+
+    const norm = (s) => (s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const slugify = (s) => norm(s).replace(/\s+/g, '-');
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      setTimeout(() => el.classList.add('opacity-0'), 2800);
+    }
+
+    /* ---------- 1. INDEXEDDB ---------- */
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains(STORE_SPECIES)) {
+            d.createObjectStore(STORE_SPECIES, { keyPath: 'key' });
+          }
+          if (!d.objectStoreNames.contains(STORE_PHOTOS)) {
+            const p = d.createObjectStore(STORE_PHOTOS, { keyPath: 'id' });
+            p.createIndex('speciesKey', 'speciesKey', { unique: false });
+          }
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    const dbAll = (store) => new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readonly');
+      const r = tx.objectStore(store).getAll();
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+
+    const dbPut = (store, val) => new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readwrite');
+      const r = tx.objectStore(store).put(val);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+
+    const dbClear = (store) => new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readwrite');
+      const r = tx.objectStore(store).clear();
+      r.onsuccess = () => res();
+      r.onerror = () => rej(r.error);
+    });
+
+    const dbDelete = (store, key) => new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readwrite');
+      const r = tx.objectStore(store).delete(key);
+      r.onsuccess = () => res();
+      r.onerror = () => rej(r.error);
+    });
+
+    async function syncState() {
+      speciesList = (await dbAll(STORE_SPECIES)).sort((a, b) => a.name.localeCompare(b.name));
+      photosList = (await dbAll(STORE_PHOTOS)).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+      renderHome();
+      renderSpecies();
+      renderTaxonomy();
+      renderArchive();
+    }
+
+    /* ---------- 2. NAVEGAÇÃO ---------- */
+    const VIEWS = ['home', 'camera', 'species', 'taxonomy', 'archive'];
+
+    function navigate(view) {
+      VIEWS.forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+
+      document.querySelectorAll('.bottom-tab').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.classList.toggle('bg-[#ecfccb]', active);
+        btn.classList.toggle('text-[#365314]', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+
+      closeDrawer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openDrawer() {
+      document.getElementById('drawer-backdrop').classList.remove('opacity-0', 'pointer-events-none');
+      document.getElementById('drawer-panel').classList.remove('-translate-x-full');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer-backdrop').classList.add('opacity-0', 'pointer-events-none');
+      document.getElementById('drawer-panel').classList.add('-translate-x-full');
+    }
+
+    document.getElementById('btn-open-drawer').addEventListener('click', openDrawer);
+    document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+    document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+    document.getElementById('btn-brand-home').addEventListener('click', () => navigate('home'));
+    document.getElementById('btn-home-new-capture').addEventListener('click', () => navigate('camera'));
+
+    document.querySelectorAll('[data-nav]').forEach(el => {
+      el.addEventListener('click', () => navigate(el.dataset.nav));
+    });
+
+    /* ---------- 3. TELA INÍCIO ---------- */
+    function renderHome() {
+      const fams = new Set(speciesList.map(s => s.family).filter(Boolean));
+      document.getElementById('stat-home-photos').textContent = photosList.length;
+      document.getElementById('stat-home-species').textContent = speciesList.length;
+      document.getElementById('stat-home-families').textContent = fams.size;
+
+      const list = document.getElementById('home-recent-list');
+      const empty = document.getElementById('home-recent-empty');
+
+      if (!photosList.length) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      list.innerHTML = photosList.slice(0, 6).map(p => {
+        const sp = speciesList.find(s => s.key === p.speciesKey);
+        const isVideo = (p.mediaType || '').startsWith('video/');
+        const thumb = isVideo
+          ? `<div class="w-12 h-12 rounded-xl bg-slate-900 text-white flex items-center justify-center text-xs shrink-0">▶</div>`
+          : `<img src="${p.dataUrl}" alt="${sp ? sp.name : ''}" class="w-12 h-12 rounded-xl object-cover shrink-0 bg-slate-100" />`;
+        return `
+          <button onclick="openAtlas('${p.speciesKey}')" class="shrink-0 w-44 bg-white rounded-2xl p-2 border border-slate-200/80 shadow-sm flex items-center gap-2.5 text-left hover:-translate-y-0.5 transition">
+            ${thumb}
+            <div class="min-w-0">
+              <div class="font-display font-bold text-[11px] italic text-slate-900 truncate">${sp ? sp.name : p.speciesKey}</div>
+              <div class="text-[10px] text-slate-500 truncate">${sp && sp.family ? sp.family : 'Intertidal'}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /* ---------- 4. TELA CÂMERA (MODO NATIVO) ---------- */
+    function resetCameraMedia() {
+      capturedDataUrl = null;
+      capturedMimeType = 'image/jpeg';
+      document.getElementById('camera-preview-img').classList.add('hidden');
+      document.getElementById('camera-preview-img').src = '';
+      const vid = document.getElementById('camera-preview-video');
+      vid.pause();
+      vid.src = '';
+      vid.classList.add('hidden');
+      document.getElementById('camera-preview-panel').classList.add('hidden');
+      document.getElementById('camera-picker-panel').classList.remove('hidden');
+      document.getElementById('media-ready-pill').classList.add('hidden');
+      document.getElementById('input-cam-rear').value = '';
+      document.getElementById('input-cam-front').value = '';
+      document.getElementById('input-cam-files').value = '';
+    }
+
+    function showMediaPreview(dataUrl, mimeType, fileName) {
+      capturedDataUrl = dataUrl;
+      capturedMimeType = mimeType || 'image/jpeg';
+      const isVideo = capturedMimeType.startsWith('video/');
+
+      document.getElementById('camera-picker-panel').classList.add('hidden');
+      document.getElementById('camera-preview-panel').classList.remove('hidden');
+      document.getElementById('media-ready-pill').classList.remove('hidden');
+
+      const img = document.getElementById('camera-preview-img');
+      const vid = document.getElementById('camera-preview-video');
+      const badge = document.getElementById('preview-badge');
+
+      if (isVideo) {
+        img.classList.add('hidden');
+        vid.src = dataUrl;
+        vid.classList.remove('hidden');
+        badge.textContent = 'Vídeo pronto';
+      } else {
+        vid.pause();
+        vid.classList.add('hidden');
+        img.src = dataUrl;
+        img.classList.remove('hidden');
+        badge.textContent = fileName ? 'Foto pronta' : 'Captura pronta';
+      }
+    }
+
+    function handleNativeFileSelection(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        showMediaPreview(ev.target.result, file.type, file.name);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('input-cam-rear').addEventListener('change', handleNativeFileSelection);
+    document.getElementById('input-cam-front').addEventListener('change', handleNativeFileSelection);
+    document.getElementById('input-cam-files').addEventListener('change', handleNativeFileSelection);
+    document.getElementById('btn-remove-media').addEventListener('click', resetCameraMedia);
+
+    document.getElementById('btn-discard-capture').addEventListener('click', () => {
+      document.getElementById('capture-form').reset();
+      resetCameraMedia();
+      document.getElementById('tax-match-badge').classList.add('hidden');
+      document.getElementById('suggest-dropdown').classList.add('hidden');
+    });
+
+    function fillSpeciesForm(sp) {
+      document.getElementById('f-genus').value = sp.genus || sp.name.split(' ')[0] || '';
+      document.getElementById('f-epithet').value = sp.epithet || sp.name.split(' ').slice(1).join(' ') || '';
+      document.getElementById('f-family').value = sp.family || '';
+      document.getElementById('f-common').value = sp.commonName || '';
+      document.getElementById('f-order').value = sp.order || '';
+      document.getElementById('f-status').value = sp.status || 'LC — Pouco Preocupante';
+      document.getElementById('f-biology').value = (sp.concepts && sp.concepts.biology) || '';
+      document.getElementById('f-ecology').value = (sp.concepts && sp.concepts.ecology) || '';
+      document.getElementById('f-morphology').value = (sp.concepts && sp.concepts.morphology) || '';
+    }
+
+    function updateSuggestAndMatch() {
+      const g = document.getElementById('f-genus').value.trim();
+      const e = document.getElementById('f-epithet').value.trim();
+      const badge = document.getElementById('tax-match-badge');
+      const dropdown = document.getElementById('suggest-dropdown');
+
+      const query = norm(`${g} ${e}`);
+      if (query.length >= 2) {
+        const matches = speciesList.filter(s => s.key.includes(query) || norm(s.commonName).includes(query));
+        if (matches.length && !speciesList.some(s => s.key === query)) {
+          dropdown.innerHTML = matches.map(m => `
+            <button type="button" data-key="${m.key}" class="suggest-item w-full text-left px-3.5 py-2.5 text-xs hover:bg-[#ecfccb] flex items-center justify-between border-b border-slate-100 last:border-0">
+              <span class="italic font-semibold text-slate-900">${m.name}</span>
+              <span class="text-[10px] text-slate-500">${m.family || ''}</span>
+            </button>
+          `).join('');
+          dropdown.classList.remove('hidden');
+          dropdown.querySelectorAll('.suggest-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const sp = speciesList.find(s => s.key === btn.dataset.key);
+              if (sp) fillSpeciesForm(sp);
+              dropdown.classList.add('hidden');
+              updateSuggestAndMatch();
+            });
+          });
+        } else {
+          dropdown.classList.add('hidden');
+        }
+      } else {
+        dropdown.classList.add('hidden');
+      }
+
+      if (!g || !e) {
+        badge.classList.add('hidden');
+        return;
+      }
+
+      const existing = speciesList.find(s => s.key === query);
+      badge.classList.remove('hidden');
+      if (existing) {
+        badge.className = 'px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#ecfccb] text-[#365314]';
+        badge.textContent = '✓ Espécie já cadastrada — a foto será anexada à galeria existente';
+      } else {
+        badge.className = 'px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#cffafe] text-[#0891b2]';
+        badge.textContent = 'Nova espécie — uma nova ficha será criada no acervo';
+      }
+    }
+
+    document.getElementById('f-genus').addEventListener('input', updateSuggestAndMatch);
+    document.getElementById('f-epithet').addEventListener('input', updateSuggestAndMatch);
+
+    document.getElementById('capture-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!capturedDataUrl) {
+        showToast('Capture ou selecione uma foto/vídeo antes de salvar.');
+        return;
+      }
+      const genus = document.getElementById('f-genus').value.trim();
+      const epithet = document.getElementById('f-epithet').value.trim();
+      const sciName = `${genus} ${epithet}`;
+      const key = norm(sciName);
+      const existing = speciesList.find(s => s.key === key);
+
+      const bioVal = document.getElementById('f-biology').value.trim();
+      const ecoVal = document.getElementById('f-ecology').value.trim();
+      const morVal = document.getElementById('f-morphology').value.trim();
+
+      const spRecord = {
+        key,
+        name: existing ? existing.name : sciName,
+        genus,
+        epithet,
+        family: document.getElementById('f-family').value.trim() || (existing ? existing.family : 'Não informada'),
+        order: document.getElementById('f-order').value.trim() || (existing ? existing.order : 'Actinopterygii'),
+        commonName: document.getElementById('f-common').value.trim() || (existing ? existing.commonName : ''),
+        status: document.getElementById('f-status').value || (existing ? existing.status : 'LC — Pouco Preocupante'),
+        description: existing ? existing.description : 'Espécie registrada em poça de maré intertidal.',
+        concepts: {
+          biology: bioVal || (existing && existing.concepts ? existing.concepts.biology : 'Informações biológicas em curadoria.'),
+          ecology: ecoVal || (existing && existing.concepts ? existing.concepts.ecology : 'Informações ecológicas em curadoria.'),
+          morphology: morVal || (existing && existing.concepts ? existing.concepts.morphology : 'Informações morfológicas em curadoria.')
+        }
+      };
+
+      const photoRecord = {
+        id: 'ph_' + Date.now(),
+        speciesKey: key,
+        dataUrl: capturedDataUrl,
+        mediaType: capturedMimeType,
+        context: document.getElementById('f-context').value || 'in_situ',
+        scale: document.getElementById('f-scale').value.trim() || 'Sem escala',
+        habitat: document.getElementById('f-habitat').value.trim(),
+        temp: document.getElementById('f-temp').value.trim() || '—',
+        notes: document.getElementById('f-notes').value.trim() || 'Sem observações.',
+        timestamp: new Date().toISOString()
+      };
+
+      await dbPut(STORE_SPECIES, spRecord);
+      await dbPut(STORE_PHOTOS, photoRecord);
+
+      document.getElementById('capture-form').reset();
+      resetCameraMedia();
+      document.getElementById('tax-match-badge').classList.add('hidden');
+      document.getElementById('suggest-dropdown').classList.add('hidden');
+
+      await syncState();
+      showToast(existing ? 'Mídia anexada à espécie existente!' : 'Nova espécie criada!');
+      openAtlas(key);
+    });
+
+    /* ---------- 5. TELA ESPÉCIES ---------- */
+    function renderSpecies() {
+      const pillsWrap = document.getElementById('family-pills');
+      const fams = ['Todas', ...new Set(speciesList.map(s => s.family).filter(Boolean)).values()];
+      pillsWrap.innerHTML = fams.map(f => {
+        const active = f === activeFamilyFilter;
+        return `<button data-fam="${f}" class="fam-pill shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-semibold border transition ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">${f}</button>`;
+      }).join('');
+
+      pillsWrap.querySelectorAll('.fam-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFamilyFilter = btn.dataset.fam;
+          renderSpecies();
+        });
+      });
+
+      const q = norm(document.getElementById('species-search').value);
+      const filtered = speciesList.filter(sp => {
+        if (activeFamilyFilter !== 'Todas' && sp.family !== activeFamilyFilter) return false;
+        if (!q) return true;
+        return norm(sp.name).includes(q) || norm(sp.family).includes(q) || norm(sp.commonName).includes(q);
+      });
+
+      const grid = document.getElementById('species-grid');
+      const empty = document.getElementById('species-empty');
+
+      if (!speciesList.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(sp => {
+        const p = photosList.filter(ph => ph.speciesKey === sp.key);
+        const cover = p[0];
+        const isVideo = cover && (cover.mediaType || '').startsWith('video/');
+        const coverHtml = cover
+          ? (isVideo
+              ? `<div class="w-full h-full bg-slate-900 text-white flex items-center justify-center text-xl">▶</div>`
+              : `<img src="${cover.dataUrl}" alt="${sp.name}" class="w-full h-full object-cover" />`)
+          : '';
+        return `
+          <article onclick="openAtlas('${sp.key}')" class="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm cursor-pointer hover:-translate-y-1 transition relative">
+            <div class="relative aspect-[4/3] bg-slate-100">
+              ${coverHtml}
+              <button type="button" onclick="event.stopPropagation(); confirmDeleteSpecies('${sp.key}')" aria-label="Excluir espécie ${sp.name}" title="Excluir espécie" class="absolute top-2 left-2 w-7 h-7 rounded-full bg-white/90 text-rose-600 shadow-sm flex items-center justify-center text-xs hover:bg-rose-50 active:scale-95 transition">🗑</button>
+              <span class="absolute top-2 right-2 bg-[#cffafe] text-[#0891b2] text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">${p.length} ${p.length === 1 ? 'foto' : 'fotos'}</span>
+            </div>
+            <div class="p-3">
+              <h3 class="font-display font-bold text-xs italic text-slate-900 leading-snug truncate">${sp.name}</h3>
+              <p class="text-[10px] text-slate-500 truncate">${sp.commonName || 'Espécie intertidal'}</p>
+              <span class="inline-block mt-2 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[9px] font-semibold">${sp.family || 'N/D'}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('species-search').addEventListener('input', renderSpecies);
+
+    /* ---------- 6. FICHA DA ESPÉCIE & ATLAS CIENTÍFICO ---------- */
+    window.openAtlas = function(key) {
+      const sp = speciesList.find(s => s.key === key);
+      if (!sp) return;
+      currentAtlasKey = key;
+      currentAtlasPhotos = photosList.filter(p => p.speciesKey === key);
+      currentSlide = 0;
+
+      document.getElementById('atlas-sci-name').textContent = sp.name;
+      document.getElementById('atlas-sub').textContent = sp.commonName || 'Sem nome comum registrado';
+      document.getElementById('atlas-badge-count').textContent = `${currentAtlasPhotos.length} espécime(s)`;
+      document.getElementById('atlas-badge-family').textContent = sp.family || 'Família N/D';
+      document.getElementById('atlas-taxonomy-box').innerHTML = `
+        <div><strong>Reino:</strong> Animalia</div>
+        <div><strong>Filo:</strong> Chordata</div>
+        <div><strong>Classe:</strong> Actinopterygii</div>
+        <div><strong>Ordem:</strong> ${sp.order || '—'}</div>
+        <div><strong>Família:</strong> ${sp.family || '—'}</div>
+        <div><strong>Gênero:</strong> <span class="italic">${sp.genus || sp.name.split(' ')[0]}</span></div>
+        <div><strong>Espécie:</strong> <span class="italic">${sp.name}</span></div>
+        <div><strong>Status:</strong> ${sp.status || 'LC — Pouco Preocupante'}</div>
+      `;
+
+      const c = sp.concepts || {};
+      document.getElementById('atlas-concepts-box').innerHTML = `
+        <div><strong class="text-[#365314]">Biologia:</strong> ${c.biology || 'Em curadoria.'}</div>
+        <div><strong class="text-[#0891b2]">Ecologia:</strong> ${c.ecology || 'Em curadoria.'}</div>
+        <div><strong class="text-[#713f12]">Morfologia:</strong> ${c.morphology || 'Em curadoria.'}</div>
+      `;
+
+      renderAtlasSlide();
+      document.getElementById('modal-atlas').classList.remove('hidden');
+    };
+
+    function renderAtlasSlide() {
+      const img = document.getElementById('atlas-img');
+      const vid = document.getElementById('atlas-video');
+      const btnDelPhoto = document.getElementById('btn-atlas-delete-photo');
+
+      if (!currentAtlasPhotos.length) {
+        img.classList.add('hidden');
+        vid.pause();
+        vid.classList.add('hidden');
+        document.getElementById('atlas-counter').textContent = '0 / 0';
+        document.getElementById('atlas-badge-context').textContent = '—';
+        document.getElementById('atlas-date').textContent = '—';
+        document.getElementById('atlas-habitat').textContent = '—';
+        document.getElementById('atlas-scale').textContent = '—';
+        document.getElementById('atlas-params').textContent = '—';
+        document.getElementById('atlas-notes').textContent = 'Nenhuma foto ou vídeo anexado a esta espécie.';
+        document.getElementById('atlas-thumbs').innerHTML = '';
+        document.getElementById('atlas-prev').style.display = 'none';
+        document.getElementById('atlas-next').style.display = 'none';
+        btnDelPhoto.disabled = true;
+        btnDelPhoto.classList.add('opacity-40', 'pointer-events-none');
+        return;
+      }
+
+      btnDelPhoto.disabled = false;
+      btnDelPhoto.classList.remove('opacity-40', 'pointer-events-none');
+
+      const p = currentAtlasPhotos[currentSlide];
+      const isVideo = (p.mediaType || '').startsWith('video/');
+
+      if (isVideo) {
+        img.classList.add('hidden');
+        vid.src = p.dataUrl;
+        vid.classList.remove('hidden');
+      } else {
+        vid.pause();
+        vid.classList.add('hidden');
+        img.src = p.dataUrl;
+        img.classList.remove('hidden');
+      }
+
+      document.getElementById('atlas-badge-context').textContent = p.context === 'laboratorio' ? 'Laboratório' : 'In situ';
+      document.getElementById('atlas-counter').textContent = `${currentSlide + 1} / ${currentAtlasPhotos.length}`;
+      const d = new Date(p.timestamp);
+      document.getElementById('atlas-date').textContent = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('atlas-habitat').textContent = p.habitat || 'Poça de maré';
+      document.getElementById('atlas-scale').textContent = p.scale || 'Sem escala';
+      document.getElementById('atlas-params').textContent = p.temp || '—';
+      document.getElementById('atlas-notes').textContent = p.notes || 'Sem observações.';
+
+      const thumbs = document.getElementById('atlas-thumbs');
+      thumbs.innerHTML = currentAtlasPhotos.map((ph, idx) => {
+        const isV = (ph.mediaType || '').startsWith('video/');
+        const inner = isV
+          ? `<div class="w-full h-full bg-slate-900 text-white flex items-center justify-center text-xs">▶</div>`
+          : `<img src="${ph.dataUrl}" class="w-full h-full object-cover" />`;
+        return `<button onclick="setAtlasSlide(${idx})" class="w-14 h-12 rounded-xl overflow-hidden border-2 shrink-0 ${idx === currentSlide ? 'border-[#0891b2]' : 'border-transparent opacity-60'}">${inner}</button>`;
+      }).join('');
+
+      const multi = currentAtlasPhotos.length > 1;
+      document.getElementById('atlas-prev').style.display = multi ? 'flex' : 'none';
+      document.getElementById('atlas-next').style.display = multi ? 'flex' : 'none';
+    }
+
+    window.setAtlasSlide = (i) => { currentSlide = i; renderAtlasSlide(); };
+    document.getElementById('atlas-prev').addEventListener('click', () => {
+      currentSlide = (currentSlide - 1 + currentAtlasPhotos.length) % currentAtlasPhotos.length;
+      renderAtlasSlide();
+    });
+    document.getElementById('atlas-next').addEventListener('click', () => {
+      currentSlide = (currentSlide + 1) % currentAtlasPhotos.length;
+      renderAtlasSlide();
+    });
+    document.getElementById('btn-atlas-back').addEventListener('click', () => {
+      document.getElementById('atlas-video').pause();
+      document.getElementById('modal-atlas').classList.add('hidden');
+    });
+    document.getElementById('btn-atlas-share').addEventListener('click', () => {
+      const sp = speciesList.find(s => s.key === currentAtlasKey);
+      const txt = `OceanLab AI — ${sp.name} (${sp.family}) • ${currentAtlasPhotos.length} mídia(s) catalogada(s).`;
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta);
+      showToast('Resumo da espécie copiado!');
+    });
+    document.getElementById('btn-atlas-attach').addEventListener('click', () => {
+      const sp = speciesList.find(s => s.key === currentAtlasKey);
+      document.getElementById('atlas-video').pause();
+      document.getElementById('modal-atlas').classList.add('hidden');
+      navigate('camera');
+      fillSpeciesForm(sp);
+      updateSuggestAndMatch();
+    });
+
+    /* ---------- 6.1 FUNÇÕES DE REMOÇÃO COM CONFIRMAÇÃO ---------- */
+    function closeConfirmModal() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+    }
+
+    function openConfirmModal({ title, message, buttons }) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const actions = document.getElementById('confirm-actions');
+      actions.innerHTML = '';
+      buttons.forEach(cfg => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = cfg.label;
+        b.className = cfg.className;
+        b.addEventListener('click', async () => {
+          closeConfirmModal();
+          if (cfg.onClick) await cfg.onClick();
+        });
+        actions.appendChild(b);
+      });
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    async function deletePhotoRecord(photoId, alsoDeleteSpecies = false) {
+      await dbDelete(STORE_PHOTOS, photoId);
+      if (alsoDeleteSpecies && currentAtlasKey) {
+        await dbDelete(STORE_SPECIES, currentAtlasKey);
+        document.getElementById('atlas-video').pause();
+        document.getElementById('modal-atlas').classList.add('hidden');
+        currentAtlasKey = null;
+        currentAtlasPhotos = [];
+        await syncState();
+        showToast('Foto e espécie excluídas do acervo.');
+        return;
+      }
+
+      currentAtlasPhotos = currentAtlasPhotos.filter(p => p.id !== photoId);
+      if (currentSlide >= currentAtlasPhotos.length) {
+        currentSlide = Math.max(0, currentAtlasPhotos.length - 1);
+      }
+      await syncState();
+      const sp = speciesList.find(s => s.key === currentAtlasKey);
+      if (sp) {
+        document.getElementById('atlas-badge-count').textContent = `${currentAtlasPhotos.length} espécime(s)`;
+      }
+      renderAtlasSlide();
+      showToast('Foto removida do acervo.');
+    }
+
+    window.confirmDeleteSpecies = function(key) {
+      const sp = speciesList.find(s => s.key === key);
+      if (!sp) return;
+      const count = photosList.filter(p => p.speciesKey === key).length;
+      openConfirmModal({
+        title: 'Excluir espécie?',
+        message: `Tem certeza que deseja excluir "${sp.name}" e todas as suas ${count} mídia(s) do banco offline?`,
+        buttons: [
+          {
+            label: 'Excluir espécie e fotos',
+            className: 'w-full py-2.5 rounded-full bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 transition',
+            onClick: async () => {
+              const targetPhotos = photosList.filter(p => p.speciesKey === key);
+              for (const ph of targetPhotos) {
+                await dbDelete(STORE_PHOTOS, ph.id);
+              }
+              await dbDelete(STORE_SPECIES, key);
+              if (currentAtlasKey === key) {
+                document.getElementById('atlas-video').pause();
+                document.getElementById('modal-atlas').classList.add('hidden');
+                currentAtlasKey = null;
+                currentAtlasPhotos = [];
+              }
+              await syncState();
+              showToast(`Espécie ${sp.name} excluída.`);
+            }
+          },
+          {
+            label: 'Cancelar',
+            className: 'w-full py-2.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-xs hover:bg-slate-200 transition'
+          }
+        ]
+      });
+    };
+
+    document.getElementById('btn-atlas-delete-photo').addEventListener('click', () => {
+      if (!currentAtlasPhotos.length) return;
+      const photo = currentAtlasPhotos[currentSlide];
+      const sp = speciesList.find(s => s.key === currentAtlasKey);
+      const isLast = currentAtlasPhotos.length === 1;
+
+      if (isLast) {
+        openConfirmModal({
+          title: 'Última foto da espécie',
+          message: `Esta é a única mídia de "${sp ? sp.name : 'esta espécie'}". Deseja remover apenas a foto ou excluir também a espécie?`,
+          buttons: [
+            {
+              label: 'Remover foto e espécie',
+              className: 'w-full py-2.5 rounded-full bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 transition',
+              onClick: () => deletePhotoRecord(photo.id, true)
+            },
+            {
+              label: 'Remover só a foto (manter espécie)',
+              className: 'w-full py-2.5 rounded-full bg-rose-50 text-rose-700 font-semibold text-xs hover:bg-rose-100 transition',
+              onClick: () => deletePhotoRecord(photo.id, false)
+            },
+            {
+              label: 'Cancelar',
+              className: 'w-full py-2.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-xs hover:bg-slate-200 transition'
+            }
+          ]
+        });
+      } else {
+        openConfirmModal({
+          title: 'Excluir foto?',
+          message: `Remover esta mídia (${currentSlide + 1} / ${currentAtlasPhotos.length}) de "${sp ? sp.name : ''}" do banco offline?`,
+          buttons: [
+            {
+              label: 'Excluir foto',
+              className: 'w-full py-2.5 rounded-full bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 transition',
+              onClick: () => deletePhotoRecord(photo.id, false)
+            },
+            {
+              label: 'Cancelar',
+              className: 'w-full py-2.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-xs hover:bg-slate-200 transition'
+            }
+          ]
+        });
+      }
+    });
+
+    document.getElementById('btn-atlas-delete-species').addEventListener('click', () => {
+      if (currentAtlasKey) window.confirmDeleteSpecies(currentAtlasKey);
+    });
+
+    /* ---------- 7. TELA TAXONOMIA ---------- */
+    function renderTaxonomy() {
+      const sel = document.getElementById('tax-quick-select');
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">Selecione uma espécie...</option>' +
+        speciesList.map(s => `<option value="${s.key}">${s.name}</option>`).join('');
+      if (speciesList.some(s => s.key === cur)) sel.value = cur;
+
+      const tree = document.getElementById('taxonomy-tree');
+      const empty = document.getElementById('taxonomy-empty');
+      if (!speciesList.length) {
+        tree.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const orders = {};
+      speciesList.forEach(sp => {
+        const o = sp.order || 'Ordem não informada';
+        if (!orders[o]) orders[o] = [];
+        orders[o].push(sp);
+      });
+
+      tree.innerHTML = Object.entries(orders).map(([order, sps], i) => `
+        <details ${i === 0 ? 'open' : ''} class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm">
+          <summary class="font-display font-bold text-sm text-slate-900 cursor-pointer flex justify-between items-center">
+            <span>Ordem: ${order}</span>
+            <span class="text-[10px] font-semibold bg-[#ecfccb] text-[#365314] px-2.5 py-0.5 rounded-full">${sps.length} sp.</span>
+          </summary>
+          <div class="mt-3 pt-2 border-t border-slate-100 space-y-2">
+            ${sps.map(sp => {
+              const cnt = photosList.filter(p => p.speciesKey === sp.key).length;
+              return `
+                <button onclick="openAtlas('${sp.key}')" class="w-full text-left px-3 py-2 rounded-2xl bg-[#fafaf9] hover:bg-[#ecfccb]/60 flex justify-between items-center text-xs transition">
+                  <div>
+                    <span class="font-semibold italic text-slate-900">${sp.name}</span>
+                    <span class="text-slate-500 text-[10px] block">${sp.family || ''}</span>
+                  </div>
+                  <span class="text-[10px] font-semibold text-[#0891b2]">${cnt} mídia(s)</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </details>
+      `).join('');
+    }
+
+    document.getElementById('tax-quick-select').addEventListener('change', (e) => {
+      const box = document.getElementById('tax-quick-card');
+      const sp = speciesList.find(s => s.key === e.target.value);
+      if (!sp) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div><strong>Reino:</strong> Animalia · <strong>Filo:</strong> Chordata · <strong>Classe:</strong> Actinopterygii</div>
+        <div><strong>Ordem:</strong> ${sp.order || '—'} · <strong>Família:</strong> ${sp.family || '—'}</div>
+        <div><strong>Gênero / Espécie:</strong> <span class="italic">${sp.name}</span> (${sp.commonName || '—'})</div>
+        <div><strong>Status:</strong> ${sp.status || 'LC — Pouco Preocupante'}</div>
+      `;
+    });
+
+    /* ---------- 8. TELA ACERVO ---------- */
+    function renderArchive() {
+      const approxBytes = JSON.stringify(photosList).length;
+      const sizeStr = approxBytes > 1048576
+        ? (approxBytes / 1048576).toFixed(2) + ' MB'
+        : Math.round(approxBytes / 1024) + ' KB';
+      document.getElementById('archive-size').textContent = sizeStr;
+      document.getElementById('archive-totals').textContent = `${photosList.length} mídia(s) · ${speciesList.length} espécie(s)`;
+    }
+
+    /* ---------- 9. CATÁLOGO DE EXEMPLO ---------- */
+    function fishPlate(sciName, label, bodyHex, accentHex) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+        <rect width="800" height="600" fill="#fafaf9"/>
+        <circle cx="640" cy="130" r="80" fill="#fef9c3"/>
+        <path d="M0,340 Q200,290 400,340 T800,340 L800,600 L0,600 Z" fill="#cffafe"/>
+        <path d="M0,400 Q220,450 440,390 T800,410 L800,600 L0,600 Z" fill="#67e8f9" opacity="0.45"/>
+        <g transform="translate(390, 290)">
+          <ellipse cx="0" cy="0" rx="155" ry="64" fill="${bodyHex}" stroke="#0f172a" stroke-width="5"/>
+          <path d="M145,0 L220,-56 L202,0 L220,56 Z" fill="${accentHex}" stroke="#0f172a" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M-38,-60 C0,-102 62,-102 88,-54" fill="${accentHex}" stroke="#0f172a" stroke-width="4"/>
+          <rect x="-48" y="-44" width="18" height="88" rx="8" fill="${accentHex}" opacity="0.5"/>
+          <rect x="-2" y="-50" width="18" height="100" rx="8" fill="${accentHex}" opacity="0.5"/>
+          <rect x="44" y="-44" width="18" height="88" rx="8" fill="${accentHex}" opacity="0.5"/>
+          <circle cx="-94" cy="-12" r="11" fill="#0f172a"/>
+          <circle cx="-97" cy="-15" r="3.5" fill="#fff"/>
+        </g>
+        <text x="48" y="518" font-family="Georgia,serif" font-style="italic" font-size="38" fill="#0f172a">${sciName}</text>
+        <text x="48" y="552" font-family="sans-serif" font-size="18" fill="#334155">${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    async function loadDemoCatalog() {
+      const demoSp = [
+        {
+          key: 'bathygobius soporator',
+          name: 'Bathygobius soporator',
+          genus: 'Bathygobius',
+          epithet: 'soporator',
+          family: 'Gobiidae',
+          order: 'Gobiiformes',
+          commonName: 'Amoreia-comum',
+          status: 'LC — Pouco Preocupante',
+          concepts: {
+            biology: 'Onívoro-invertívoro de pequeno porte; machos realizam cuidado parental da desova.',
+            ecology: 'Residente típico de poças de maré rochosas, tolerante a variações de temperatura e salinidade.',
+            morphology: 'Nadadeiras pélvicas fusionadas formando ventosa e padrão críptico oliváceo-areia.'
+          }
+        },
+        {
+          key: 'abudefduf saxatilis',
+          name: 'Abudefduf saxatilis',
+          genus: 'Abudefduf',
+          epithet: 'saxatilis',
+          family: 'Pomacentridae',
+          order: 'Ovalentaria',
+          commonName: 'Sargentinho',
+          status: 'LC — Pouco Preocupante',
+          concepts: {
+            biology: 'Onívoro oportunista que forrageia algas bentônicas e microcrustáceos.',
+            ecology: 'Juvenis utilizam poças intertidais como berçário e abrigo.',
+            morphology: 'Cinco barras verticais escuras sobre fundo prateado-amarelado.'
+          }
+        }
+      ];
+
+      const demoPh = [
+        { id: 'd1', speciesKey: 'bathygobius soporator', mediaType: 'image/svg+xml', context: 'in_situ', scale: 'Sem escala', dataUrl: fishPlate('Bathygobius soporator', 'In situ · Ponta da Areia', '#bef264', '#365314'), habitat: 'Poça de Maré — Ponta da Areia', temp: '26.4°C', notes: 'Comportamento críptico sobre substrato rochoso.', timestamp: '2026-12-28T14:32:00.000Z' },
+        { id: 'd2', speciesKey: 'bathygobius soporator', mediaType: 'image/svg+xml', context: 'laboratorio', scale: 'Barra 5 cm', dataUrl: fishPlate('Bathygobius soporator', 'Laboratório · Vista lateral', '#d9f99d', '#0891b2'), habitat: 'Bancada — LabAqua (UFMA)', temp: '25.0°C', notes: 'Vista lateral padronizada para morfometria.', timestamp: '2026-12-29T10:15:00.000Z' },
+        { id: 'd3', speciesKey: 'abudefduf saxatilis', mediaType: 'image/svg+xml', context: 'in_situ', scale: 'Sem escala', dataUrl: fishPlate('Abudefduf saxatilis', 'Juvenil · Araçagy', '#fef9c3', '#1e293b'), habitat: 'Poça de Maré — Araçagy', temp: '26.5°C', notes: 'Cardume juvenil ativo próximo à borda rochosa.', timestamp: '2026-12-31T08:10:00.000Z' }
+      ];
+
+      for (const s of demoSp) await dbPut(STORE_SPECIES, s);
+      for (const p of demoPh) await dbPut(STORE_PHOTOS, p);
+      await syncState();
+      closeDrawer();
+      showToast('Catálogo de exemplo carregado!');
+    }
+
+    function exportBackup() {
+      const data = { exportedAt: new Date().toISOString(), species: speciesList, photos: photosList };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `oceanlab_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Backup bruto JSON exportado!');
+    }
+
+    function exportAtlasPackage() {
+      if (!speciesList.length) {
+        showToast('Nenhuma espécie para exportar.');
+        return;
+      }
+      const snapshot = {
+        version: 'v1.0-' + new Date().toISOString().slice(0, 10),
+        exportedAt: new Date().toLocaleDateString('pt-BR'),
+        species: speciesList.map(sp => {
+          const spPhotos = photosList.filter(p => p.speciesKey === sp.key);
+          return {
+            id: slugify(sp.name),
+            name: sp.name,
+            commonName: sp.commonName || 'Não informado',
+            kingdom: 'Animalia',
+            phylum: 'Chordata',
+            className: 'Actinopterygii',
+            order: sp.order || 'Não informada',
+            family: sp.family || 'Não informada',
+            genus: sp.genus || sp.name.split(' ')[0],
+            status: sp.status || 'LC — Pouco Preocupante',
+            concepts: {
+              biology: (sp.concepts && sp.concepts.biology) || 'Informações biológicas em curadoria.',
+              ecology: (sp.concepts && sp.concepts.ecology) || 'Informações ecológicas em curadoria.',
+              morphology: (sp.concepts && sp.concepts.morphology) || 'Informações morfológicas em curadoria.'
+            },
+            photos: spPhotos.map(p => ({
+              id: p.id,
+              context: p.context || 'in_situ',
+              locality: p.habitat || 'Não informado',
+              date: new Date(p.timestamp).toLocaleDateString('pt-BR'),
+              scale: p.scale || 'Sem escala',
+              description: p.notes || 'Sem descrição adicional.',
+              url: p.dataUrl
+            }))
+          };
+        })
+      };
+
+      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `atlas_snapshot_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      closeDrawer();
+      showToast('Pacote Atlas (App 2) exportado com sucesso!');
+    }
+
+    async function clearArchive() {
+      await dbClear(STORE_SPECIES);
+      await dbClear(STORE_PHOTOS);
+      await syncState();
+      closeDrawer();
+      navigate('home');
+      showToast('Banco local limpo.');
+    }
+
+    document.getElementById('btn-home-load-demo').addEventListener('click', loadDemoCatalog);
+    document.getElementById('btn-species-load-demo').addEventListener('click', loadDemoCatalog);
+    document.getElementById('btn-archive-demo').addEventListener('click', loadDemoCatalog);
+    document.getElementById('drawer-btn-demo').addEventListener('click', loadDemoCatalog);
+
+    document.getElementById('btn-archive-export-atlas').addEventListener('click', exportAtlasPackage);
+    document.getElementById('drawer-btn-export-atlas').addEventListener('click', exportAtlasPackage);
+
+    document.getElementById('btn-archive-export').addEventListener('click', exportBackup);
+    document.getElementById('drawer-btn-export').addEventListener('click', exportBackup);
+
+    document.getElementById('btn-archive-clear').addEventListener('click', clearArchive);
+    document.getElementById('drawer-btn-clear').addEventListener('click', clearArchive);
+
+    /* ---------- 10. INICIALIZAÇÃO ---------- */
+    window.addEventListener('load', async () => {
+      try {
+        await openDB();
+        await syncState();
+        navigate('home');
+      } catch {
+        showToast('Erro ao abrir IndexedDB local.');
+      }
+    });
+  </script>
+</body>
+</html>
